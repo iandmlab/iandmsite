@@ -6,10 +6,10 @@ The app ships with data for central Ho Chi Minh City only. When you click a plac
 
 ## 1. Install (once)
 
-You already have the app (Git + Node, see the [README](../README.md)). Building data also needs **Python 3.12**:
+You already have the app (Node.js; Git is optional, see the [README](../README.md)). Building data also needs **Python 3.12**:
 
 1. Install **Python 3.12**. The download button on python.org gives a newer version, so open the [Python 3.12.10 page](https://www.python.org/downloads/release/python-31210/) instead (the last 3.12 with an installer; later 3.12 releases are source only) and take *Windows installer (64-bit)* or the macOS installer. Windows: tick *Add python.exe to PATH*.
-2. In the app folder:
+2. Open a terminal in the app folder. If the app is running, this is a **second** terminal window: leave the first one open. Then install the libraries:
 
 ```
 py -3.12 -m pip install -r pipeline/requirements.txt
@@ -19,7 +19,7 @@ On macOS / Linux use `python3.12` instead of `py -3.12` everywhere on this page.
 
 ## 2. Build
 
-Pick one of these, in the app folder. In the app, *＋ Add another area* on the pick card (or a click outside every area) shows the `--tam` command for the map centre (or the clicked point), ready to copy.
+Pick one of these and run it in that terminal, in the app folder. In the app, *＋ Add another area* on the pick card (or a click outside every area) shows the `--tam` command for the map centre (or the clicked point), ready to copy.
 
 ```
 py -3.12 pipeline/run.py --tam 108.221,16.068          # the 0.1° grid cell (≈ 11 × 11 km) that contains a point: longitude,latitude

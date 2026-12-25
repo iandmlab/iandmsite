@@ -6,10 +6,10 @@ App đi kèm dữ liệu khu trung tâm TP.HCM. Bấm vào chỗ chưa có dữ 
 
 ## 1. Cài đặt (một lần)
 
-Bạn đã có app (Git + Node, xem [README](../README.vi.md)). Dựng dữ liệu cần thêm **Python 3.12**:
+Bạn đã có app (Node.js; Git không bắt buộc, xem [README](../README.vi.md)). Dựng dữ liệu cần thêm **Python 3.12**:
 
 1. Cài **Python 3.12**. Nút tải trên python.org cho bản mới hơn, nên mở [trang Python 3.12.10](https://www.python.org/downloads/release/python-31210/) (bản 3.12 cuối còn file cài; các bản 3.12 sau chỉ có mã nguồn), lấy *Windows installer (64-bit)* hoặc file cài macOS. Windows: tích *Add python.exe to PATH*.
-2. Trong thư mục app:
+2. Mở cửa sổ lệnh trong thư mục app. Nếu app đang chạy thì đây là cửa sổ **thứ hai**: giữ nguyên cửa sổ đầu. Rồi cài thư viện:
 
 ```
 py -3.12 -m pip install -r pipeline/requirements.txt
@@ -19,7 +19,7 @@ macOS / Linux: thay `py -3.12` bằng `python3.12` ở mọi lệnh trong trang 
 
 ## 2. Dựng
 
-Chọn một trong các lệnh sau, chạy trong thư mục app. Trong app, nút *＋ Thêm vùng khác* ở thẻ chọn khu (hoặc bấm ra ngoài mọi vùng) hiện sẵn lệnh `--tam` cho tâm bản đồ (hoặc điểm vừa bấm) để chép.
+Chọn một trong các lệnh sau, chạy trong cửa sổ lệnh đó, ở thư mục app. Trong app, nút *＋ Thêm vùng khác* ở thẻ chọn khu (hoặc bấm ra ngoài mọi vùng) hiện sẵn lệnh `--tam` cho tâm bản đồ (hoặc điểm vừa bấm) để chép.
 
 ```
 py -3.12 pipeline/run.py --tam 108.221,16.068          # ô lưới 0,1° (≈ 11 × 11 km) chứa điểm: kinh độ,vĩ độ
