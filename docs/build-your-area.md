@@ -8,7 +8,7 @@ The app ships with data for central Ho Chi Minh City only. When you click a plac
 
 You already have the app (Git + Node, see the [README](../README.md)). Building data also needs **Python 3.12**:
 
-1. Install Python 3.12 from [python.org](https://www.python.org/downloads/) (Windows: tick *Add python.exe to PATH*).
+1. Install **Python 3.12**. The download button on python.org gives a newer version, so open the [Python 3.12.10 page](https://www.python.org/downloads/release/python-31210/) instead (the last 3.12 with an installer; later 3.12 releases are source only) and take *Windows installer (64-bit)* or the macOS installer. Windows: tick *Add python.exe to PATH*.
 2. In the app folder:
 
 ```

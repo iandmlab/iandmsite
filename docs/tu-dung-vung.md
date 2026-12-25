@@ -8,7 +8,7 @@ App đi kèm dữ liệu khu trung tâm TP.HCM. Bấm vào chỗ chưa có dữ 
 
 Bạn đã có app (Git + Node, xem [README](../README.vi.md)). Dựng dữ liệu cần thêm **Python 3.12**:
 
-1. Cài Python 3.12 từ [python.org](https://www.python.org/downloads/) (Windows: tích *Add python.exe to PATH*).
+1. Cài **Python 3.12**. Nút tải trên python.org cho bản mới hơn, nên mở [trang Python 3.12.10](https://www.python.org/downloads/release/python-31210/) (bản 3.12 cuối còn file cài; các bản 3.12 sau chỉ có mã nguồn), lấy *Windows installer (64-bit)* hoặc file cài macOS. Windows: tích *Add python.exe to PATH*.
 2. Trong thư mục app:
 
 ```
