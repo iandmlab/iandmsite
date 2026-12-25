@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+Building data for your own area (`pipeline/`). The app and the shipped Ben Thanh sample are unchanged.
+
+- **Rebuild areas you built before this fix.** A 0.1° cell crossing an edge of the canopy-height rasters lost trees, or had them placed kilometres from where they stand, without any message. Delete the area's folders in `data/packs/` and `data/work/` and run the same command again (the downloads in `data/work/src/` are kept).
+- Fixed: builds that stopped on a fresh install (duckdb 2.x, missing `scipy`, a sliver with no pixel).
+- Fixed: whole-province builds read only the rasters and terrain tiles at the four corners of the province.
+- When Overture removes the release the pipeline was tested with, it reads the newest one and says so.
+
 ## v0.2.1 — 2026-12-06
 
 Faster to find a sheet, easier to pick and snap on the Proposal plan, roof levels on hover, and a clear map of where there is data.
