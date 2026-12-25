@@ -46,7 +46,7 @@ It must print a version **v22.18 or higher** (v24, v26… are fine). If it says 
 npm install
 ```
 
-It ends with a line like `added 145 packages`. It is fine as long as there is no red `ERR!` line. Warnings about a newer npm version can be ignored.
+It ends with a line like `added 146 packages` (the number can differ a little). It is fine as long as there is no red `ERR!` line. A notice such as `1 low severity vulnerability` is also fine: on 26 Dec 2026 it was about `hono`, a library installed with the MCP server's SDK, in a part for AWS hosting that this app does not use. Do not run `npm audit fix --force`. Warnings about a newer npm version can be ignored.
 
 **5. Start the app:**
 
@@ -135,7 +135,7 @@ The repo contains a small **MCP server** (`mcp/server.ts`). MCP is an open stand
 | | Without AI | With AI |
 |---|---|---|
 | How you work | click in the browser app | ask in words, e.g. *"Height and sun hours for 400 m around Pasteur street, then try a 12-storey 20 × 30 m block and give me the .3dm"* |
-| Sheets and .3dm | from the app | the same files, **byte-identical** to the app's (same core) |
+| Sheets and .3dm | from the app | the same files from the same core: sheets **byte-identical** to the app's; the .3dm has the same content, but its bytes differ (object IDs are random) |
 | Numbers | read on the sheets / panel | the assistant quotes them with source and confidence; it cannot draw sheets itself or invent data |
 | Needs | Node.js | Node.js + an AI app that runs **local MCP servers** (below) |
 | Where files go | your browser's download folder | `out/mcp/` inside the repo folder |
@@ -210,7 +210,7 @@ npm test             # schemas, every diagram against approved reference output,
 |---|---|
 | `schema/` | JSON Schemas for Region pack · Site context · Proposal, validator with semantic checks, samples ([docs/schemas.md](docs/schemas.md), Vietnamese) |
 | `pipeline/` | Python pipeline M1–M4, sample-pack cutter, site cutter (Python reference) |
-| `app/core/` | shared core: `renderTile(site, options) → SVG`, `export3dm(site) → .3dm`; no I/O, same input → same bytes |
+| `app/core/` | shared core: `renderTile(site, options) → SVG`, `export3dm(site) → .3dm`; no I/O, same input → same SVG bytes and same .3dm content |
 | `app/cut/` | cut a circular or square site from a pack (TypeScript, GEOS via WebAssembly); `pick.ts`: site id, name search, point inside the pack outline |
 | `app/` | web app (Vite + MapLibre GL + PMTiles) |
 | `mcp/` | MCP server |
