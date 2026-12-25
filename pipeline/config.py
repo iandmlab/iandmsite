@@ -2,8 +2,12 @@
 
 Không chứa đường dẫn máy khác ngoài DATA (gitignored) — gói vùng và dữ liệu trung gian không vào git.
 """
-import json, os, re, urllib.request
+import json, os, re, urllib.request, warnings
 from pathlib import Path
+
+# duckdb 2.x warns on every con.execute(…).to_arrow_table(). The copy it mentions is harmless here, and a dozen of these
+# lines in the build log read like errors. Only this one message is silenced.
+warnings.filterwarnings("ignore", message="Arrow output on a DB-API result", category=UserWarning)
 
 ROOT = Path(__file__).resolve().parent.parent          # gốc repo iandmsite
 DATA = ROOT / "data"                                    # gitignored: work/ (trung gian) + packs/ (gói phát hành local)
