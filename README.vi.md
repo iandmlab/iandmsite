@@ -165,6 +165,12 @@ App không cần MCP server, MCP server cũng không cần app đang chạy.
 Các app này đổi giao diện thường xuyên: nếu bước nào khác đi, làm theo tài liệu MCP của chính app đó với lệnh và đường dẫn ở trên.
 
 - Biến môi trường (không bắt buộc): `IANDMSITE_PACK` (thư mục gói; mặc định = gói lõi đầy đủ nếu bạn đã dựng, không thì gói mẫu) · `IANDMSITE_OUT` (thư mục ghi file, mặc định `out/mcp/`).
+- Muốn hỏi về vùng bạn tự dựng, trỏ `IANDMSITE_PACK` vào **thư mục phiên bản**, tức thư mục có `manifest.json` (không phải `data/packs/vn-dn`), dùng đường dẫn đầy đủ, rồi khởi động lại server. Ví dụ, trong đoạn JSON ở trên (Claude Code: trong `.mcp.json`):
+  ```json
+  { "mcpServers": { "iandmsite": {
+      "command": "node", "args": ["C:/Users/you/iandmsite/mcp/server.ts"],
+      "env": { "IANDMSITE_PACK": "C:/Users/you/iandmsite/data/packs/vn-dn/v2026.Q4-e1082n160" } } } }
+  ```
 - Mẹo: gõ tên đường thì tâm khu đất nằm trên lòng đường; muốn AI đặt khối thì đưa toạ độ lô (chuột phải trên Google Maps để chép toạ độ).
 
 | Công cụ | Đầu vào | Đầu ra |

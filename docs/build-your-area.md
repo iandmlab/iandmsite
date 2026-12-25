@@ -39,6 +39,8 @@ When it ends you see `gate: PASS …` and the folder of the new pack, for exampl
 
 Run `npm run dev` (or reload the page if it is already running). The new area appears on the map with an orange outline and its name, and in the row *Areas with data on this computer* on the pick card (*View ↗* zooms to it); click inside the outline and the app opens that pack. You can also open it directly: `http://localhost:5178/?pack=/packs/vn-dn/v2026.Q4-e1082n160`.
 
+The AI server (MCP) reads one pack at a time and does not switch by itself. To use this area there, set `IANDMSITE_PACK` to the full path of that version folder (the one with `manifest.json`): see [Use with AI](../README.md#use-with-ai-optional).
+
 ## Time and size (measured)
 
 One 0.1° cell in Da Nang (`--tam 108.25,15.95`, 6 Dec 2026, 16 threads, fibre connection):

@@ -39,6 +39,8 @@ Chạy xong bạn thấy dòng `gate: PASS …` và thư mục gói mới, ví d
 
 Chạy `npm run dev` (hoặc tải lại trang nếu app đang mở). Vùng mới hiện trên bản đồ với viền cam và tên vùng, và trong ô *Vùng có dữ liệu trên máy* ở thẻ chọn khu (*Xem ↗* để tới vùng); bấm vào trong viền là app mở gói đó. Mở thẳng cũng được: `http://localhost:5178/?pack=/packs/vn-dn/v2026.Q4-e1082n160`.
 
+Server AI (MCP) mỗi lần đọc một gói và không tự đổi. Muốn dùng vùng này ở đó, đặt `IANDMSITE_PACK` là đường dẫn đầy đủ của thư mục phiên bản ấy (thư mục có `manifest.json`): xem [README](../README.vi.md#dùng-kèm-ai-không-bắt-buộc).
+
 ## Thời gian và dung lượng (đo thật)
 
 Một ô 0,1° ở Đà Nẵng (`--tam 108.25,15.95`, 06.12.2026, 16 luồng, cáp quang):

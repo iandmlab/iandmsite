@@ -165,6 +165,12 @@ The app does not need the MCP server, and the MCP server does not need the app t
 These apps change often: if a step differs, follow the app's own MCP documentation with the command and path above.
 
 - Environment variables (optional): `IANDMSITE_PACK` (pack folder; default = the full core pack if you built it, else the sample pack) · `IANDMSITE_OUT` (output folder, default `out/mcp/`).
+- To ask about an area you built, point `IANDMSITE_PACK` at its **version folder**, the one that contains `manifest.json` (not `data/packs/vn-dn`), with its full path, then restart the server. For example, in the JSON block above (in Claude Code: in `.mcp.json`):
+  ```json
+  { "mcpServers": { "iandmsite": {
+      "command": "node", "args": ["C:/Users/you/iandmsite/mcp/server.ts"],
+      "env": { "IANDMSITE_PACK": "C:/Users/you/iandmsite/data/packs/vn-dn/v2026.Q4-e1082n160" } } } }
+  ```
 - Tip: a street name puts the site centre on the road; give the assistant your plot's coordinates (right-click in Google Maps copies them) before asking it to place masses.
 
 | Tool | Input | Output |
