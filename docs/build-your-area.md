@@ -22,7 +22,7 @@ On macOS / Linux use `python3.12` instead of `py -3.12` everywhere on this page.
 Pick one of these, in the app folder. In the app, *＋ Add another area* on the pick card (or a click outside every area) shows the `--tam` command for the map centre (or the clicked point), ready to copy.
 
 ```
-py -3.12 pipeline/run.py --tam 108.221,16.068          # the 0.1° cell (≈ 11 × 11 km) around a point: longitude,latitude
+py -3.12 pipeline/run.py --tam 108.221,16.068          # the 0.1° grid cell (≈ 11 × 11 km) that contains a point: longitude,latitude
 py -3.12 pipeline/run.py --tinh "Đà Nẵng" --o 0.1      # one 0.1° cell at the centre of a province
 py -3.12 pipeline/run.py --tinh "Đà Nẵng" --o 0.2      # 2 × 2 cells (≈ 22 × 22 km)
 py -3.12 pipeline/run.py --tinh "Đà Nẵng"              # the whole province (large: hours and gigabytes)
@@ -31,6 +31,7 @@ py -3.12 pipeline/run.py --tinh "Đà Nẵng"              # the whole province 
 - `--tam` is what the app card gives you: the point you clicked. The province is found from the point.
 - `--tinh` takes a province or city name with or without accents ("Da Nang", "Thành phố Đà Nẵng"). Names follow the 2025 reorganisation (34 provinces). A wrong name prints the full list.
 - `--o` is the size of the square in degrees, a multiple of 0.1.
+- **Site near the edge of its cell?** `--tam` builds the fixed grid cell the point falls in (cell edges lie on whole tenths of a degree: 108.2, 108.3 …), not a square centred on the point, so a site near an edge is cut off there. Add `--o 0.3` to build that cell and the ring of cells around it (9 cells ≈ 33 × 33 km, a much longer run). `--o 0.2` is smaller but only adds the cells to the east and north. If you already built the single cell, delete its folder in `data/packs/`: where areas overlap, the app opens the smallest one. Only the part inside the point's province is built.
 
 When it ends you see `gate: PASS …` and the folder of the new pack, for example `data/packs/vn-dn/v2026.Q4-e1082n160`.
 

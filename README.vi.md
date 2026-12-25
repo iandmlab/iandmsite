@@ -182,9 +182,11 @@ Các app này đổi giao diện thường xuyên: nếu bước nào khác đi,
 **Tự dựng khu của bạn, từng bước: [docs/tu-dung-vung.md](docs/tu-dung-vung.md).** Bấm vào chỗ chưa có dữ liệu trong app sẽ ra lệnh; một ô 0,1° (≈ 11 × 11 km) mất khoảng 10–15 phút:
 
 ```
-py -3.12 pipeline/run.py --tam 108.221,16.068          # ô quanh một điểm (kinh độ,vĩ độ)
+py -3.12 pipeline/run.py --tam 108.221,16.068          # ô lưới chứa điểm (kinh độ,vĩ độ)
 py -3.12 pipeline/run.py --tinh "Đà Nẵng" --o 0.1      # một ô ở trung tâm tỉnh (tên theo năm 2025)
 ```
+
+Ô là ô vuông cố định của lưới 0,1°, không lấy điểm của bạn làm tâm. Khu đất sát mép ô thì xem [hướng dẫn](docs/tu-dung-vung.md#2-dựng).
 
 Phần còn lại của mục này dành cho người làm phát triển; **dùng app thì không cần**. Gói mẫu được cắt từ một gói do pipeline dựng. Muốn dựng gói lõi TP.HCM đầy đủ (24 phường, ≈ 134.000 nhà, 28 MB) hay chỉnh cho vùng khác thì cần **Python 3.12** và mạng internet (Overture Maps trên S3, Google Open Buildings, Open-Meteo, Copernicus DEM, Meta canopy height). Lệnh dưới đây cho Windows; macOS / Linux thay `py -3.12` bằng `python3.12`.
 

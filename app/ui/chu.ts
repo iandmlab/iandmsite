@@ -140,8 +140,8 @@ Object.assign(MSG, {
   cov_n: ["{n} vùng", "{n} areas"],
   cov_n1: ["1 vùng", "1 area"],
   cov_wards: ["{n} phường", "{n} wards"],
-  nd_p_add: ["Dời bản đồ tới khu cần thêm: lệnh dưới đây lấy tâm bản đồ, dựng một ô 11 × 11 km quanh đó, khoảng {m} phút.",
-    "Move the map to the area you need: the command below takes the map centre and builds an 11 × 11 km cell around it, about {m} minutes."],
+  nd_p_add: ["Dời bản đồ tới khu cần thêm: lệnh dưới đây lấy tâm bản đồ, dựng ô lưới 11 × 11 km chứa điểm đó, khoảng {m} phút. Khu đất sát mép ô thì xem hướng dẫn.",
+    "Move the map to the area you need: the command below takes the map centre and builds the 11 × 11 km grid cell it falls in, about {m} minutes. Site near the edge of the cell? See the guide."],
   pack_open: ["Đang mở gói {v}…", "Opening pack {v}…"],
 } satisfies Record<string, [string, string]>);
 /** Self-build guide (docs/, VI + EN). */

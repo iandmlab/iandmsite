@@ -22,7 +22,7 @@ macOS / Linux: thay `py -3.12` bằng `python3.12` ở mọi lệnh trong trang 
 Chọn một trong các lệnh sau, chạy trong thư mục app. Trong app, nút *＋ Thêm vùng khác* ở thẻ chọn khu (hoặc bấm ra ngoài mọi vùng) hiện sẵn lệnh `--tam` cho tâm bản đồ (hoặc điểm vừa bấm) để chép.
 
 ```
-py -3.12 pipeline/run.py --tam 108.221,16.068          # ô 0,1° (≈ 11 × 11 km) quanh một điểm: kinh độ,vĩ độ
+py -3.12 pipeline/run.py --tam 108.221,16.068          # ô lưới 0,1° (≈ 11 × 11 km) chứa điểm: kinh độ,vĩ độ
 py -3.12 pipeline/run.py --tinh "Đà Nẵng" --o 0.1      # một ô 0,1° ở trung tâm tỉnh
 py -3.12 pipeline/run.py --tinh "Đà Nẵng" --o 0.2      # 2 × 2 ô (≈ 22 × 22 km)
 py -3.12 pipeline/run.py --tinh "Đà Nẵng"              # cả tỉnh (lớn: nhiều giờ, nhiều GB)
@@ -31,6 +31,7 @@ py -3.12 pipeline/run.py --tinh "Đà Nẵng"              # cả tỉnh (lớn:
 - `--tam` là lệnh thẻ trong app đưa cho bạn: điểm bạn vừa bấm. Tỉnh được tìm theo điểm.
 - `--tinh` nhận tên tỉnh, thành phố có dấu hay không dấu ("Da Nang", "Thành phố Đà Nẵng"), theo sắp xếp hành chính 2025 (34 tỉnh). Gõ sai tên thì lệnh in danh sách đầy đủ.
 - `--o` là cạnh ô vuông tính bằng độ, bội của 0,1.
+- **Khu đất sát mép ô?** `--tam` dựng ô lưới cố định mà điểm rơi vào (mép ô nằm ở các số chẵn một phần mười độ: 108,2, 108,3 …), không phải ô vuông lấy điểm làm tâm, nên khu sát mép sẽ bị cụt ở đó. Thêm `--o 0.3` để dựng ô ấy cùng vòng ô bao quanh (9 ô ≈ 33 × 33 km, chạy lâu hơn nhiều). `--o 0.2` nhỏ hơn nhưng chỉ thêm các ô phía đông và phía bắc. Nếu đã dựng ô đơn thì xoá thư mục của nó trong `data/packs/`: chỗ các vùng chồng nhau, app mở vùng nhỏ nhất. Chỉ phần nằm trong tỉnh của điểm được dựng.
 
 Chạy xong bạn thấy dòng `gate: PASS …` và thư mục gói mới, ví dụ `data/packs/vn-dn/v2026.Q4-e1082n160`.
 
