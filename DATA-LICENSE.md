@@ -14,7 +14,7 @@ The **code** in this repository is MIT ([LICENSE](LICENSE)). The **data** is not
 
 | Layer in the pack | Source | Licence | Attribution to keep |
 |---|---|---|---|
-| buildings, roads, green, water, facilities, province boundaries (`pipeline/run.py --tinh` / `--tam`) | Overture Maps — buildings, transportation, base, divisions (release 2026-11-18.0) | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) | © OpenStreetMap contributors (ODbL 1.0) · © Overture Maps Foundation |
+| buildings, roads, green, water, facilities, province boundaries (`pipeline/run.py --tinh` / `--tam`) | Overture Maps — buildings, transportation, base, divisions (release 2026-11-18.0; once Overture has removed it, the newest one: the pack's `manifest.json` states which) | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) | © OpenStreetMap contributors (ODbL 1.0) · © Overture Maps Foundation |
 | landmarks, building use | Overture Maps — places | [CDLA Permissive 2.0](https://cdla.dev/permissive-2-0/) | © Overture Maps Foundation |
 | building heights | Google Open Buildings 2.5D Temporal (2023) | CC BY 4.0 (Google also offers it under ODbL) | Google Open Buildings 2.5D |
 | trees | High Resolution Canopy Height Maps, 1 m (Meta & WRI, v6 2024) | CC BY 4.0 | Meta & World Resources Institute, Canopy Height 1 m · source imagery © 2016 Maxar |

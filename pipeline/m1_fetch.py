@@ -13,7 +13,8 @@ from shapely.geometry import box, mapping, shape
 from shapely.ops import unary_union
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import (DATA, OVERTURE, OVERTURE_RELEASE, FETCH_CELL, HCM_REGION, CORE_WARDS, XANH, EAST_LIMIT_LON, EAST_LIMIT_MSG, region_spec,
+import config  # noqa: E402
+from config import (DATA, FETCH_CELL, HCM_REGION, CORE_WARDS, XANH, EAST_LIMIT_LON, EAST_LIMIT_MSG, region_spec,
                     PLACE_MIN_FETCH, CHM_URL, CHM_ZOOM, DEM_URL, duck)  # noqa: E402
 
 LAYERS = {
@@ -56,13 +57,13 @@ def region(scope, con=None):
         return region_tinh(scope, con, f)
     t = time.perf_counter()
     rows = con.execute(f"""SELECT names.primary, subtype, class, ST_AsWKB(geometry) FROM
-        read_parquet('{OVERTURE}/theme=divisions/type=division_area/*', hive_partitioning=1)
+        read_parquet('{config.OVERTURE}/theme=divisions/type=division_area/*', hive_partitioning=1)
         WHERE country = 'VN' AND ((subtype = 'region' AND names.primary = '{HCM_REGION}' AND class = 'land')
                                   OR subtype = 'locality')""").fetchall()
     hcm = next(wkb.loads(bytes(g)) for n, s, c, g in rows if s == "region")
     ph = prepared.prep(hcm)
     wards = {n: wkb.loads(bytes(g)) for n, s, c, g in rows if s == "locality" and ph.contains(wkb.loads(bytes(g)).representative_point())}
-    props = dict(source="overture-divisions", release=OVERTURE_RELEASE, region=HCM_REGION, fetch_s=round(time.perf_counter() - t, 1))
+    props = dict(source="overture-divisions", release=config.OVERTURE_RELEASE, region=HCM_REGION, fetch_s=round(time.perf_counter() - t, 1))
     if scope == "core":
         parts, table = [], {}
         for q, names in CORE_WARDS.items():
@@ -88,20 +89,20 @@ def region_tinh(scope, con, f):
     ISO 3166-2) ∩ khung ô (nếu dựng một phần) · phường / xã chạm phạm vi để M3 đếm độ phủ."""
     spec = region_spec(scope)
     t = time.perf_counter()
-    rows = con.execute(f"""SELECT ST_AsWKB(geometry) FROM read_parquet('{OVERTURE}/theme=divisions/type=division_area/*', hive_partitioning=1)
+    rows = con.execute(f"""SELECT ST_AsWKB(geometry) FROM read_parquet('{config.OVERTURE}/theme=divisions/type=division_area/*', hive_partitioning=1)
         WHERE country = 'VN' AND subtype = 'region' AND class = 'land' AND region = '{spec['code']}'""").fetchall()
     if not rows:
-        raise SystemExit(f"Không thấy ranh tỉnh {spec['code']} trong Overture divisions {OVERTURE_RELEASE}")
+        raise SystemExit(f"Không thấy ranh tỉnh {spec['code']} trong Overture divisions {config.OVERTURE_RELEASE}")
     prov = unary_union([wkb.loads(bytes(g)) for (g,) in rows])
     geom = prov.intersection(box(*spec["clip"])) if spec.get("clip") else prov
     if geom.is_empty:
         raise SystemExit(f"Khung {spec['clip']} không chạm tỉnh {spec['region']}")
     x0, y0, x1, y1 = geom.bounds
-    rows = con.execute(f"""SELECT names.primary, ST_AsWKB(geometry) FROM read_parquet('{OVERTURE}/theme=divisions/type=division_area/*', hive_partitioning=1)
+    rows = con.execute(f"""SELECT names.primary, ST_AsWKB(geometry) FROM read_parquet('{config.OVERTURE}/theme=divisions/type=division_area/*', hive_partitioning=1)
         WHERE country = 'VN' AND subtype = 'locality' AND bbox.xmin < {x1} AND bbox.xmax > {x0} AND bbox.ymin < {y1} AND bbox.ymax > {y0}""").fetchall()
     pp = prepared.prep(prov)
     wards = {n: g for n, g in ((n, wkb.loads(bytes(g))) for n, g in rows) if pp.contains(g.representative_point())}
-    props = dict(source="overture-divisions", release=OVERTURE_RELEASE, region=spec["region"], code=spec["code"],
+    props = dict(source="overture-divisions", release=config.OVERTURE_RELEASE, region=spec["region"], code=spec["code"],
                  clip=spec.get("clip"), wards_total=len(wards), fetch_s=round(time.perf_counter() - t, 1))
     geom = clip_east(geom, props)
     f.write_text(json.dumps(dict(type="Feature", properties=props, geometry=mapping(geom)), ensure_ascii=False), encoding="utf-8")
@@ -175,13 +176,18 @@ def rasters(geom):
 
 def main(scope):
     con = duck()
+    log_f = work(scope) / "m1" / "fetch.json"
+    log = json.loads(log_f.read_text(encoding="utf-8")) if log_f.exists() else dict(cells={})
+    if "release" not in log:                       # new area: tested release, or the newest one
+        config.use_overture()
     geom, _ = region(scope, con)
     cs = cells(geom)
     if scope not in ("core", "full"):   # phạm vi tỉnh / ô: mép khung là đường cắt, ô láng giềng chỉ chạm mép thì không tải
         cs = [(cid, c) for cid, c in cs if c.intersection(geom).area > 0]
-    log_f = work(scope) / "m1" / "fetch.json"
-    log = json.loads(log_f.read_text(encoding="utf-8")) if log_f.exists() else dict(cells={})
-    log.update(release=OVERTURE_RELEASE, source=OVERTURE, fetch_cell_deg=FETCH_CELL, scope=scope)
+    if "release" in log:                           # resumed area: never mix two releases
+        config.use_overture(log["release"], needed=any(not (work(scope) / "m1" / lay / f"{cid}.parquet").exists()
+                                                       for cid, _ in cs for lay in LAYERS))
+    log.update(release=config.OVERTURE_RELEASE, source=config.OVERTURE, fetch_cell_deg=FETCH_CELL, scope=scope)
     t_all = time.perf_counter()
     for k, (cid, c) in enumerate(cs, 1):
         x0, y0, x1, y1 = c.bounds
@@ -193,7 +199,7 @@ def main(scope):
             t = time.perf_counter()
             tmp = f.with_suffix(".part")
             con.execute(f"""COPY (SELECT {cols}, (bbox.xmin + bbox.xmax) / 2 AS cx, (bbox.ymin + bbox.ymax) / 2 AS cy
-                FROM read_parquet('{OVERTURE}/theme={th}/type={ty}/*', hive_partitioning=1)
+                FROM read_parquet('{config.OVERTURE}/theme={th}/type={ty}/*', hive_partitioning=1)
                 WHERE bbox.xmin < {x1} AND bbox.xmax > {x0} AND bbox.ymin < {y1} AND bbox.ymax > {y0}
                   AND (bbox.xmin + bbox.xmax) / 2 >= {x0} AND (bbox.xmin + bbox.xmax) / 2 < {x1}
                   AND (bbox.ymin + bbox.ymax) / 2 >= {y0} AND (bbox.ymin + bbox.ymax) / 2 < {y1} {extra}

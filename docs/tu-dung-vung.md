@@ -71,6 +71,7 @@ Chạy dở (mất mạng, tắt máy) thì chạy lại đúng lệnh cũ là t
 
 ## Giới hạn của nguồn
 
+- **Overture gỡ mỗi bản sau khoảng 60 ngày.** Pipeline đọc bản đã kiểm khi bản đó còn, hết thì lấy bản mới nhất và báo; `manifest.json` của gói ghi bản đã dùng. Vùng bỏ dở lâu như vậy sẽ yêu cầu xoá thư mục `data/work/` của nó rồi chạy lại.
 - **Độ phủ không đều.** Footprint lấy từ OpenStreetMap, Google, Microsoft qua Overture. Thành phố lớn phủ tốt; thị trấn, nông thôn ít footprint và rất ít chiều cao đo được, nên nhiều nhà mang mức tin B (ước) hoặc C.
 - **Chiều cao ước từ Google Open Buildings 2.5D dừng ở năm 2023.** Nhà mới hơn không có số ước.
 - **Tán cây** (Meta & WRI, 1 m) từ ảnh vệ tinh 2016 trở đi; **địa hình** là Copernicus GLO-30, mô hình bề mặt 30 m có cả nhà và cây (cao độ mặt đất là ước).
