@@ -190,6 +190,7 @@ Các app này đổi giao diện thường xuyên: nếu bước nào khác đi,
 ```
 py -3.12 pipeline/run.py --tam 108.221,16.068          # ô lưới chứa điểm (kinh độ,vĩ độ)
 py -3.12 pipeline/run.py --tinh "Đà Nẵng" --o 0.1      # một ô ở trung tâm tỉnh (tên theo năm 2025)
+py -3.12 pipeline/run.py --tam 108.221,16.068 --lang en   # log dựng bằng tiếng Anh (mặc định: tiếng Việt)
 ```
 
 Ô là ô vuông cố định của lưới 0,1°, không lấy điểm của bạn làm tâm. Khu đất sát mép ô thì xem [hướng dẫn](docs/tu-dung-vung.md#2-dựng).

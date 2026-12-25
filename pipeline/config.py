@@ -5,6 +5,11 @@ Không chứa đường dẫn máy khác ngoài DATA (gitignored) — gói vùng
 import json, os, re, urllib.request, warnings
 from pathlib import Path
 
+
+def msg(vi, en):
+    """Build log text: Vietnamese unless IANDM_LANG=en (run.py --lang sets it for every step)."""
+    return en if os.environ.get("IANDM_LANG", "").lower() == "en" else vi
+
 # duckdb 2.x warns on every con.execute(…).to_arrow_table(). The copy it mentions is harmless here, and a dozen of these
 # lines in the build log read like errors. Only this one message is silenced.
 warnings.filterwarnings("ignore", message="Arrow output on a DB-API result", category=UserWarning)
@@ -42,9 +47,13 @@ def use_overture(recorded=None, needed=True):
     live = overture_live() if needed else []
     if live and rel not in live:
         if recorded:
-            raise SystemExit(f"Vùng này đang dựng dở bằng Overture {rel}, bản đó đã bị gỡ (Overture chỉ giữ khoảng 60 ngày). "
-                             "Xoá thư mục data/work/<vùng> của nó rồi chạy lại đúng lệnh cũ.")
-        print(f"Overture {rel} không còn phát hành (chỉ giữ khoảng 60 ngày): dùng bản mới nhất {live[-1]}.", flush=True)
+            raise SystemExit(msg(
+                f"Vùng này đang dựng dở bằng Overture {rel}, bản đó đã bị gỡ (Overture chỉ giữ khoảng 60 ngày). "
+                "Xoá thư mục data/work/<vùng> của nó rồi chạy lại đúng lệnh cũ.",
+                f"This area is half built with Overture {rel}, and that release has been removed (Overture keeps about 60 days). "
+                "Delete its data/work/<area> folder, then run the same command again."))
+        print(msg(f"Overture {rel} không còn phát hành (chỉ giữ khoảng 60 ngày): dùng bản mới nhất {live[-1]}.",
+                  f"Overture {rel} is no longer published (only about 60 days are kept): using the newest, {live[-1]}."), flush=True)
         rel = live[-1]
     OVERTURE_RELEASE, OVERTURE = rel, f"s3://overturemaps-us-west-2/release/{rel}"
     return rel
@@ -129,8 +138,9 @@ LEVEL = {"motorway": 1, "trunk": 1, "primary": 1, "secondary": 2, "tertiary": 3,
 # khu đất ở phía đông kinh tuyến này. Mũi Đôi (cực đông đất liền) ~109,46°E; Hoàng Sa, Trường Sa từ ~111°E → bị loại;
 # Phú Quốc, Côn Đảo, Lý Sơn vẫn dùng được. Bản TS chép ở app/cut/cut.ts (EAST_LIMIT_LON), tests/cut.ts bắt lệch.
 EAST_LIMIT_LON = 109.5
+EAST_LIMIT_MSG_EN = "Outside the supported area: I&M Site Analysis only builds data west of 109.5°E (mainland and near-shore islands)."
 EAST_LIMIT_MSG = ("Ngoài vùng hỗ trợ: I&M Site Analysis chỉ dựng dữ liệu phía tây kinh tuyến 109,5°E (đất liền và đảo ven bờ). "
-                  "Outside the supported area: I&M Site Analysis only builds data west of 109.5°E (mainland and near-shore islands).")
+                  + EAST_LIMIT_MSG_EN)
 
 # Bề rộng mặt đường giả định theo cấp (m, cả lòng đường) — dùng khi Overture không có width_rules → mức tin C.
 ROAD_WIDTH = {"motorway": 24, "trunk": 24, "primary": 20, "secondary": 14, "tertiary": 10, "residential": 7,
@@ -154,11 +164,15 @@ def region_spec(scope):
         return REGIONS[scope]
     f = DATA / "work" / scope / "scope.json"
     if not f.exists():
-        raise SystemExit(f"Phạm vi lạ '{scope}': dùng core | full, hoặc tạo bằng  py -3.12 pipeline/run.py --tinh \"<tỉnh>\" [--o 0.1]")
+        raise SystemExit(msg(f"Phạm vi lạ '{scope}': dùng core | full, hoặc tạo bằng  py -3.12 pipeline/run.py --tinh \"<tỉnh>\" [--o 0.1]",
+                             f"Unknown area '{scope}': use core | full, or create it with  py -3.12 pipeline/run.py --tinh \"<province>\" [--o 0.1]"))
     spec = json.loads(f.read_text(encoding="utf-8"))
     if spec["epsg"] != EPSG:
-        raise SystemExit(f"Phạm vi '{scope}' ở EPSG {spec['epsg']} nhưng bước này chạy EPSG {EPSG}: chạy qua pipeline/run.py "
-                         f"(hoặc đặt IANDM_EPSG={spec['epsg']})")
+        raise SystemExit(msg(
+            f"Phạm vi '{scope}' ở EPSG {spec['epsg']} nhưng bước này chạy EPSG {EPSG}: chạy qua pipeline/run.py "
+            f"(hoặc đặt IANDM_EPSG={spec['epsg']})",
+            f"Area '{scope}' is in EPSG {spec['epsg']} but this step runs in EPSG {EPSG}: run it through pipeline/run.py "
+            f"(or set IANDM_EPSG={spec['epsg']})"))
     return spec
 
 

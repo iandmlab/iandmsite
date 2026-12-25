@@ -20,7 +20,7 @@ from shapely.geometry import box, mapping, shape
 sys.path.insert(0, str(Path(__file__).parent))
 from config import (DATA, FETCH_CELL, PLACE_MIN_CONF, USE_GROUPS, USE_FROM_SUBTYPE, USE_FROM_CLASS, USE_FROM_PLACE,  # noqa: E402
                     FAC_FROM_LANDUSE, FAC_FROM_PLACE, FAC_PLACE_MIN_CONF,
-                    USE_SNAP_M, EPSG, TREE_MIN_H, TREE_BANDS, TREE_MIN_PATCH, TREE_SIMPLIFY, DEM_MIN_WIN, duck)
+                    USE_SNAP_M, EPSG, TREE_MIN_H, TREE_BANDS, TREE_MIN_PATCH, TREE_SIMPLIFY, DEM_MIN_WIN, duck, msg)
 from m1_fetch import work, region, canopy_tiles, dem_tiles  # noqa: E402
 
 SRC = DATA / "work" / "src"
@@ -95,7 +95,9 @@ def building_use(con, scope, rep):
     rep["use"] = dict(buildings=len(rows), from_tag=n_tag, from_places=n_pl, none=len(rows) - n_tag - n_pl,
                       places_used=int(len(pl)), places_matched=int(len(set(pi.tolist()))), snap_m=USE_SNAP_M,
                       by_group={k: cnt.get(k, 0) for k in USE_GROUPS})
-    print(f"M3b use: {len(rows)} nhà · nhãn {n_tag} · POI {n_pl} · không rõ {len(rows) - n_tag - n_pl} · {rep['use']['by_group']}", flush=True)
+    print(msg(f"M3b use: {len(rows)} nhà · nhãn {n_tag} · POI {n_pl} · không rõ {len(rows) - n_tag - n_pl}",
+              f"M3b use: {len(rows)} buildings · tagged {n_tag} · from POI {n_pl} · unknown {len(rows) - n_tag - n_pl}")
+          + f" · {rep['use']['by_group']}", flush=True)
 
 
 # ---------------------------------------------------------------- công trình công cộng
@@ -160,7 +162,8 @@ def facilities(con, scope, geom_region, rep):
     cnt = Counter((r[1], r[3]) for r in rows)
     rep["facilities"] = dict(total=len(rows), landuse=n_lu, buildings=n_b, places=len(pts),
                              by_kind_source={f"{k}|{s}": v for (k, s), v in sorted(cnt.items())})
-    print(f"M3b facilities: {len(rows)} (thửa {n_lu} · nhà {n_b} · POI {len(pts)}) · {dict(Counter(r[1] for r in rows))}", flush=True)
+    print(f"M3b facilities: {len(rows)} " + msg(f"(thửa {n_lu} · nhà {n_b}", f"(land parcels {n_lu} · buildings {n_b}")
+          + f" · POI {len(pts)}) · {dict(Counter(r[1] for r in rows))}", flush=True)
 
 
 # ---------------------------------------------------------------- tán cây
@@ -193,8 +196,11 @@ def trees(con, scope, geom_region, rep):
                 covered += p.area
             used.append(f"chm_{q}.tif")
         if covered < c.area * (1 - 1e-6):   # never drop trees in silence
-            raise SystemExit(f"M3b trees {cid}: ảnh tán cây chỉ phủ {covered / c.area:.0%} ô này. "
-                             f"Xoá {', '.join(used)} trong {SRC} rồi chạy lại đúng lệnh cũ.")
+            raise SystemExit(msg(
+                f"M3b trees {cid}: ảnh tán cây chỉ phủ {covered / c.area:.0%} ô này. "
+                f"Xoá {', '.join(used)} trong {SRC} rồi chạy lại đúng lệnh cũ.",
+                f"M3b trees {cid}: the canopy images cover only {covered / c.area:.0%} of this cell. "
+                f"Delete {', '.join(used)} in {SRC}, then run the same command again."))
     for cid, q, cg in parts:
         x0, y0, x1, y1 = cg.bounds
         with rasterio.open(SRC / f"chm_{q}.tif") as r:
@@ -230,7 +236,8 @@ def trees(con, scope, geom_region, rep):
                     continue
             ww, ss, ee, nn = gw.bounds
             rows.append([None, v, shapely.to_wkb(gw), (ww + ee) / 2, (ss + nn) / 2, cid])
-        print(f"M3b trees {cid} (raster {q}): {a.shape} px · cây {int(tree.sum())} px · {len(polys)} mảng", flush=True)
+        print(msg(f"M3b trees {cid} (raster {q}): {a.shape} px · cây {int(tree.sum())} px · {len(polys)} mảng",
+                  f"M3b trees {cid} (raster {q}): {a.shape} px · tree {int(tree.sum())} px · {len(polys)} patches"), flush=True)
     rows.sort(key=lambda r: (r[5], round(r[4], 6), round(r[3], 6), r[1]))
     for k, r in enumerate(rows, 1):
         r[0] = f"t{k:07d}"
@@ -254,7 +261,8 @@ def trees(con, scope, geom_region, rep):
                         canopy_on_roofs_removed_m2=round(px_masked * m2px), canopy_before_mask_m2=round(px_all * m2px),
                         region_m2=round(shapely.area(shapely.transform(geom_region, lambda xy: np.column_stack(to3857.transform(xy[:, 0], xy[:, 1])))) * math.cos(math.radians((s + n) / 2)) ** 2),
                         acquisition=date)
-    print(f"M3b trees: {len(rows)} mảng · tán {rep['trees']['canopy_m2']} m² · bỏ trên mái {rep['trees']['canopy_on_roofs_removed_m2']} m² · ngày ảnh {date}", flush=True)
+    print(msg(f"M3b trees: {len(rows)} mảng · tán {rep['trees']['canopy_m2']} m² · bỏ trên mái {rep['trees']['canopy_on_roofs_removed_m2']} m² · ngày ảnh {date}",
+              f"M3b trees: {len(rows)} patches · canopy {rep['trees']['canopy_m2']} m² · removed on roofs {rep['trees']['canopy_on_roofs_removed_m2']} m² · imagery date {date}"), flush=True)
 
 
 # ---------------------------------------------------------------- địa hình
@@ -267,7 +275,8 @@ def terrain(con, scope, geom_region, rep):
     w, s, e, n = w - pad, s - pad, e + pad, n + pad
     tiles = [t for t in dem_tiles(geom_region.bounds, pad) if (SRC / f"dem_{t}.tif").exists()]       # ô toàn biển: Copernicus không có (M1 bỏ qua)
     if not tiles:
-        raise SystemExit("M3b terrain: không có ô DEM nào cho vùng (M1 chưa tải?)")
+        raise SystemExit(msg("M3b terrain: không có ô DEM nào cho vùng (M1 chưa tải?)",
+                             "M3b terrain: no DEM tile for this area (has M1 downloaded it?)"))
     if len(tiles) == 1:
         with rasterio.open(SRC / f"dem_{tiles[0]}.tif") as r:
             win = from_bounds(w, s, e, n, r.transform).round_offsets().round_lengths()
@@ -293,7 +302,8 @@ def terrain(con, scope, geom_region, rep):
     write(con, rows, ["id", "geom", "z_dsm", "z_ground", "row", "col", "cx", "cy"], work(scope) / "m3" / "terrain.parquet")
     rep["terrain"] = dict(points=len(rows), shape=[ny, nx], step_deg=abs(tf.a), dsm=[round(float(np.percentile(z, p)), 1) for p in (1, 50, 99)],
                           ground=[round(float(np.percentile(ground, p)), 1) for p in (1, 50, 99)], tile=tiles[0])
-    print(f"M3b terrain: {ny}×{nx} điểm · DSM p1/50/99 {rep['terrain']['dsm']} · mặt đất ước {rep['terrain']['ground']}", flush=True)
+    print(msg(f"M3b terrain: {ny}×{nx} điểm · DSM p1/50/99 {rep['terrain']['dsm']} · mặt đất ước {rep['terrain']['ground']}",
+              f"M3b terrain: {ny}×{nx} points · DSM p1/50/99 {rep['terrain']['dsm']} · estimated ground {rep['terrain']['ground']}"), flush=True)
 
 
 def main(scope, only=None):

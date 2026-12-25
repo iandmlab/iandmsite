@@ -190,6 +190,7 @@ These apps change often: if a step differs, follow the app's own MCP documentati
 ```
 py -3.12 pipeline/run.py --tam 108.221,16.068          # the grid cell that contains a point (longitude,latitude)
 py -3.12 pipeline/run.py --tinh "Đà Nẵng" --o 0.1      # a cell at the centre of a province (2025 names)
+py -3.12 pipeline/run.py --tam 108.221,16.068 --lang en   # build log in English (default: Vietnamese)
 ```
 
 A cell is a fixed square of a 0.1° grid, not a square centred on your point. For a site near its edge, see [the guide](docs/build-your-area.md#2-build).

@@ -20,7 +20,7 @@ from shapely import wkb
 from pyproj import Transformer
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import (EPSG, GCS, GOB_EPOCH, GOB_BAND_HEIGHT, WORK_CELL, ROAD_WIDTH, OPEN_METEO, WIND_YEARS, duck)  # noqa: E402
+from config import (EPSG, GCS, GOB_EPOCH, GOB_BAND_HEIGHT, WORK_CELL, ROAD_WIDTH, OPEN_METEO, WIND_YEARS, duck, msg)  # noqa: E402
 from m1_fetch import work, region  # noqa: E402
 
 os.environ.setdefault("GDAL_DISABLE_READDIR_ON_OPEN", "EMPTY_DIR")
@@ -176,7 +176,9 @@ def buildings(scope, geom, tiles, con, log):
         con.unregister("t")
         log.setdefault("buildings", {})[f.stem] = dict(n=n, with_px=int((npx > 0).sum()), overlap_recomputed=nov,
                                                        raster_reads=nt, s=round(time.perf_counter() - t, 1))
-        print(f"M2 nhà {f.stem}: {n} · có điểm ảnh {(npx > 0).sum()} · chồng {nov} · {time.perf_counter() - t:.0f}s", flush=True)
+        print(msg(f"M2 nhà {f.stem}: {n} · có điểm ảnh {(npx > 0).sum()} · chồng {nov}",
+                  f"M2 buildings {f.stem}: {n} · with raster pixels {(npx > 0).sum()} · overlapping {nov}")
+              + f" · {time.perf_counter() - t:.0f}s", flush=True)
 
 
 # ---------------- đường ----------------
@@ -195,7 +197,7 @@ def roads(scope, geom, con, log):
             FROM '{f.as_posix()}' ORDER BY id) TO '{fo.as_posix()}' (FORMAT parquet)""")
     r = con.execute(f"SELECT width_source, count(*) FROM '{(out_dir / '*.parquet').as_posix()}' GROUP BY 1").fetchall()
     log["roads"] = dict(r)
-    print(f"M2 đường: {dict(r)}")
+    print(msg("M2 đường", "M2 roads") + f": {dict(r)}")
 
 
 # ---------------- gió ----------------
@@ -237,7 +239,7 @@ def wind(scope, geom, log):
             roses[name] = dict(hours=tot, calm_ratio=round(calm.sum() / tot, 4), mean_speed=round(float(np.nanmean(sp[m])), 2),
                                freq=(tab / tot).round(5).tolist())
         out.append(dict(lon=lon, lat=lat, cell_deg=G, roses=roses))
-        print(f"M2 gió {lon},{lat}: {time.perf_counter() - t:.0f}s", flush=True)
+        print(msg("M2 gió", "M2 wind") + f" {lon},{lat}: {time.perf_counter() - t:.0f}s", flush=True)
     doc = dict(source="era5-open-meteo", years=list(WIND_YEARS), height_m=10, directions=dirs,
                direction_convention="from, clockwise from north, sector 0 centred on N",
                speed_bins_ms=bins[:-1], calm_below_ms=0.5, seasons=dict(dry=[12, 1, 2, 3, 4], wet=list(range(5, 12))),
