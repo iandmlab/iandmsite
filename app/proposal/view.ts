@@ -430,7 +430,9 @@ export class ProposalView {
       this.drawCol();
     } catch (e: any) {
       console.error(e);
-      this.h.say(this.f("err_lock", { e: e.message ?? e }), true);
+      // a polygon whose corners snapped together: say what happened and what to do, not the schema's words
+      const flat = String(e.message ?? e).includes("footprint has zero area");
+      this.h.say(flat ? this.f("err_flat") : this.f("err_lock", { e: e.message ?? e }), true);
       this.back();
     }
   }

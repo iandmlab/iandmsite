@@ -219,6 +219,8 @@ export const PMSG: Record<string, [string, string]> = {
   link_ok: ["Đã chép link ({n} ký tự) — mở lại ra đúng khu đất + khối.", "Link copied ({n} characters): opens the same site and massing."],
   link_err: ["Không chép được link: {e}", "Could not copy the link: {e}"],
   err_3dm: ["Lỗi .3dm: {e}", ".3dm failed: {e}"], err_lock: ["Lỗi khi chốt khối: {e}", "Locking failed: {e}"],
+  err_flat: ["Một khối bị dẹt, không có diện tích, vì các góc hút vào nhau. Xoá khối đó, phóng to (lăn chuột) hoặc giữ Alt, rồi vẽ lại.",
+    "One mass is flat (it has no area) because its corners snapped together. Delete it, zoom in (mouse wheel) or hold Alt, and draw it again."],
   not_p: ["không phải file Proposal (kind ≠ proposal)", "not a Proposal file (kind ≠ proposal)"],
   other_site: ["Proposal vẽ cho tâm {a} — khác khu đất đang mở; toạ độ giữ nguyên theo mét.", "This Proposal was drawn for centre {a}, not the open site; coordinates kept in metres."],
   loaded: ["Đã nạp {n} khối{r}.", "Loaded {n} masses{r}."], loaded_r: [" + ranh", " + boundary"],
