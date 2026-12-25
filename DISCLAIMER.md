@@ -8,7 +8,7 @@ Bản tiếng Việt là bản chính; bản tiếng Anh để tham khảo.
 
 ## Tiếng Việt
 
-**1. Tính chất phần mềm.** I&M Site là phần mềm mã nguồn mở, phát hành miễn phí theo giấy phép MIT bởi Đặng Văn Dũng. Phần mềm được cung cấp **"nguyên trạng"**, không kèm bất kỳ bảo đảm nào, rõ ràng hay ngầm định, về độ chính xác, tính đầy đủ hay sự phù hợp cho một mục đích cụ thể. Mục đích: công cụ nghiên cứu, giảng dạy và tham khảo cho **giai đoạn ý tưởng** của thiết kế kiến trúc.
+**1. Tính chất phần mềm.** I&M Site Analysis là phần mềm mã nguồn mở, phát hành miễn phí theo giấy phép MIT bởi Đặng Văn Dũng. Phần mềm được cung cấp **"nguyên trạng"**, không kèm bất kỳ bảo đảm nào, rõ ràng hay ngầm định, về độ chính xác, tính đầy đủ hay sự phù hợp cho một mục đích cụ thể. Mục đích: công cụ nghiên cứu, giảng dạy và tham khảo cho **giai đoạn ý tưởng** của thiết kế kiến trúc.
 
 **2. Không phải bản đồ, không phải sản phẩm đo đạc.** Các tấm phân tích, khối 3D và số liệu do phần mềm tạo ra là **sơ đồ phân tích** dựng từ dữ liệu mở đã công khai trên thế giới. Chúng không phải bản đồ địa hình, bản đồ địa chính, bản đồ hành chính hay sản phẩm đo đạc và bản đồ theo pháp luật Việt Nam. Phần mềm không tự đo đạc, không thu thập dữ liệu mới. Kết quả **không thể hiện và không dùng để xác định** biên giới quốc gia, chủ quyền, địa giới hành chính, ranh thửa đất hay quyền sử dụng đất.
 
@@ -37,7 +37,7 @@ Bản tiếng Việt là bản chính; bản tiếng Anh để tham khảo.
 
 ## English
 
-**1. Nature of the software.** I&M Site is open-source software released free of charge under the MIT License by Đặng Văn Dũng. It is provided **"as is"**, without warranty of any kind, express or implied, as to accuracy, completeness or fitness for a particular purpose. It is intended as a research, teaching and reference tool for the **early concept stage** of architectural design.
+**1. Nature of the software.** I&M Site Analysis is open-source software released free of charge under the MIT License by Đặng Văn Dũng. It is provided **"as is"**, without warranty of any kind, express or implied, as to accuracy, completeness or fitness for a particular purpose. It is intended as a research, teaching and reference tool for the **early concept stage** of architectural design.
 
 **2. Not a map, not a surveying product.** The analysis sheets, 3D massing and figures produced by the software are **analytical diagrams** built from openly published global datasets. They are not topographic, cadastral or administrative maps, nor surveying and mapping products under Vietnamese law. The software performs no surveying and collects no new data. Its output **does not depict and must not be used to determine** national borders, sovereignty, administrative boundaries, land parcels or land-use rights.
 

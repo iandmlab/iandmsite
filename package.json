@@ -2,7 +2,7 @@
   "name": "iandmsite",
   "private": true,
   "version": "0.2.1",
-  "description": "I&M Site — site analysis diagrams for Vietnam from open data (I&M lab)",
+  "description": "I&M Site Analysis — site analysis diagrams for Vietnam from open data (I&M lab)",
   "type": "module",
   "engines": {
     "node": ">=22.18"

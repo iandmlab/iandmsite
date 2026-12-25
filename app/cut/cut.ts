@@ -28,8 +28,8 @@ const BUFFER = 0.1;
 /** No site east of this meridian (pipeline/config.py EAST_LIMIT_LON). tests/cut.ts checks both match. */
 export const EAST_LIMIT_LON = 109.5;
 export const EAST_LIMIT_MSG =
-  "Ngoài vùng hỗ trợ: I&M Site chỉ dựng dữ liệu phía tây kinh tuyến 109,5°E (đất liền và đảo ven bờ). " +
-  "Outside the supported area: I&M Site only builds data west of 109.5°E (mainland and near-shore islands).";
+  "Ngoài vùng hỗ trợ: I&M Site Analysis chỉ dựng dữ liệu phía tây kinh tuyến 109,5°E (đất liền và đảo ven bờ). " +
+  "Outside the supported area: I&M Site Analysis only builds data west of 109.5°E (mainland and near-shore islands).";
 // copied from pipeline/config.py (ROAD_WIDTH) and cut_site.py (ROAD_CLASSES, SITE_SOURCES); npm test compares outputs
 const ROAD_WIDTH: Record<string, number> = {
   motorway: 24, trunk: 24, primary: 20, secondary: 14, tertiary: 10, residential: 7, living_street: 6, unclassified: 6,

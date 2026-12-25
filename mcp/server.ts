@@ -15,7 +15,7 @@ const server = new McpServer(
   { name: "iandmsite", version: pkg.version },
   {
     instructions:
-      "I&M Site: sơ đồ phân tích khu đất ở Việt Nam từ dữ liệu mở (gói vùng chạy trên máy). Thứ tự: find_site → list_tiles → create_tile / describe_site; " +
+      "I&M Site Analysis: sơ đồ phân tích khu đất ở Việt Nam từ dữ liệu mở (gói vùng chạy trên máy). Thứ tự: find_site → list_tiles → create_tile / describe_site; " +
       "concept khối: set_proposal rồi create_tile với use_proposal. Mọi tấm do bộ lõi của app vẽ — không tự vẽ, không bịa số: " +
       "chỉ nói số có trong describe_site / create_tile, kèm mức tin (A/B/C/D/U). Khối AI đặt luôn là mức U. " +
       "Tìm theo tên đường thì tâm nằm trên tim đường, không phải lô đất — hỏi toạ độ lô trước khi đặt khối. Hướng gió = hướng gió THỔI TỪ đó tới. " +

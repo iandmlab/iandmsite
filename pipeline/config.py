@@ -125,8 +125,8 @@ LEVEL = {"motorway": 1, "trunk": 1, "primary": 1, "secondary": 2, "tertiary": 3,
 # khu đất ở phía đông kinh tuyến này. Mũi Đôi (cực đông đất liền) ~109,46°E; Hoàng Sa, Trường Sa từ ~111°E → bị loại;
 # Phú Quốc, Côn Đảo, Lý Sơn vẫn dùng được. Bản TS chép ở app/cut/cut.ts (EAST_LIMIT_LON), tests/cut.ts bắt lệch.
 EAST_LIMIT_LON = 109.5
-EAST_LIMIT_MSG = ("Ngoài vùng hỗ trợ: I&M Site chỉ dựng dữ liệu phía tây kinh tuyến 109,5°E (đất liền và đảo ven bờ). "
-                  "Outside the supported area: I&M Site only builds data west of 109.5°E (mainland and near-shore islands).")
+EAST_LIMIT_MSG = ("Ngoài vùng hỗ trợ: I&M Site Analysis chỉ dựng dữ liệu phía tây kinh tuyến 109,5°E (đất liền và đảo ven bờ). "
+                  "Outside the supported area: I&M Site Analysis only builds data west of 109.5°E (mainland and near-shore islands).")
 
 # Bề rộng mặt đường giả định theo cấp (m, cả lòng đường) — dùng khi Overture không có width_rules → mức tin C.
 ROAD_WIDTH = {"motorway": 24, "trunk": 24, "primary": 20, "secondary": 14, "tertiary": 10, "residential": 7,
