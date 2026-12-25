@@ -194,8 +194,8 @@ export class ProposalView {
         ${p.boundary ? `<button class="mrow ${this.ed.sel === "@ranh" ? "on" : ""}" data-sel="@ranh"><span class="sw2 rb"></span><span class="nm">${this.w("ranh")}</span><span class="mono mut" data-o="ra">—</span></button>` : ""}</div>${prm}
       <label class="op"><span>${this.w("hide")} · <b data-o="nh"></b></span><input type="checkbox" class="tg" data-a="hide" ${p.hide_existing_inside ? "checked" : ""}></label>
       <div class="met" data-o="kv"></div><p class="note" data-o="note"></p>
-      <button class="go" data-a="lock" ${this.canLock() ? "" : "disabled"}>${this.w("lock")}</button>
-      <p class="note" data-o="why"></p>
+      <div class="pe-lock"><button class="go" data-a="lock" ${this.canLock() ? "" : "disabled"}>${this.w("lock")}</button>
+      <p class="note" data-o="why"></p></div>
       <div class="act3"><button data-a="save-json">${this.w("save")}</button><button data-a="load-json">${this.w("load")}</button><button data-a="link">${this.w("link")}</button></div>`;
   }
   private hiddenCount() { return this.p.boundary && this.p.hide_existing_inside ? applyProposal(this.h.site, { ...this.p, masses: [] }).proposal.hidden.length : 0; }

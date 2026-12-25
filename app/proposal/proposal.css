@@ -100,6 +100,9 @@ input.tg:checked::after { left: 14px; }
 .pe-card .note.mono { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pe-card .go { width: 100%; height: 44px; display: flex; align-items: center; justify-content: center; text-align: center; border-radius: 12px; background: var(--acc-fill); color: #fff; font-weight: 700; font-size: 14px; margin-top: 14px; }
 .pe-card .go:disabled { background: var(--gl-hov); color: var(--gl-mut); border: 1px dashed var(--gl-line); }
+/* Lock stays in view when the card is taller than the window (two masses at 1536×768): it sticks to the card's lower edge */
+.pe-lock { position: sticky; bottom: -20px; z-index: 1; margin: 6px -20px -8px; padding: 8px 20px; background: color-mix(in srgb, var(--card) 70%, var(--stage)); }
+.pe-lock .go { margin-top: 0; }
 .act3 { display: flex; gap: 8px; margin-top: 8px; }
 .act3 button { flex: 1; min-width: 0; height: 36px; padding: 0 6px; border-radius: var(--r3); background: var(--gl-hov); border: 1px solid var(--gl-line); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .act3 button:hover { background: var(--gl-on); }
