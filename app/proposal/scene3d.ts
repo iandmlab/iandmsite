@@ -282,6 +282,8 @@ export class Scene3D {
     const g = new THREE.Vector3(), ok = this.ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), g);
     return { at: ok ? [g.x, -g.z] : null, id: (m?.object.userData.id as string) ?? null };
   }
+  /** The small corner view is for looking around: a drawing tool must not take points there (they land far from the site). */
+  private get noDraw() { const t = this.ed.tool; return this.host.classList.contains("pip") && (t === "ranh" || t === "poly" || t === "box"); }
   private down(e: PointerEvent) {
     if (e.button !== 0) return;
     const { at, id } = this.hit(e);
@@ -292,6 +294,7 @@ export class Scene3D {
   private move(e: PointerEvent) {
     const d = this.drag;
     if (!d) {
+      if (this.noDraw) return;
       if (this.ed.draftLen || this.ed.tool === "ranh" || this.ed.tool === "poly") { const { at } = this.hit(e); this.ed.extHover(at, this.ppm(at), e.altKey); }
       else if (!e.buttons && this.ed.view === "phac" && (this.ed.tool === "sel" || this.ed.tool === "h")) this.hoverAt(e);
       else if (this.hov) this.setHover(null);
@@ -304,7 +307,7 @@ export class Scene3D {
   private up(e: PointerEvent) {
     const d = this.drag;
     this.drag = null; this.ctl.enabled = true;
-    if (!d) return;
+    if (!d || this.noDraw) return;
     const { at, id } = this.hit(e);
     this.ed.extUp(at, id, d.moved, d.took, this.ppm(at), e.altKey);
   }
