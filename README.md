@@ -16,7 +16,7 @@ Made at I&M lab.
 ## Quick start (if you already use Git and Node)
 
 ```
-git clone https://github.com/vd-oncloud/iandmsite.git
+git clone https://github.com/iandmlab/iandmsite.git
 cd iandmsite
 npm install
 npm run dev          # → open http://localhost:5178
@@ -35,7 +35,7 @@ node -v
 It must print a version **v22.18 or higher** (v24, v26… are fine). If it says *not recognized*, close the terminal, open a new one, and try again.
 
 **2. Get the code**, either way works:
-- with Git: `git clone https://github.com/vd-oncloud/iandmsite.git`
+- with Git: `git clone https://github.com/iandmlab/iandmsite.git`
 - without Git: on the GitHub page click **Code → Download ZIP**. On Windows, right-click the ZIP → **Extract All…** (opening the ZIP without extracting does not work). The folder is called `iandmsite-main`; if it contains a second `iandmsite-main` inside, use the inner one: the right folder is the one that contains `package.json`.
 
 **3. Open a terminal in that folder.** Windows: open the folder in File Explorer, click the address bar, type `cmd`, press Enter · macOS: type `cd ` in Terminal, drag the folder onto the window, press Enter.
@@ -238,4 +238,4 @@ The web app's background map is OpenFreeMap (© OpenMapTiles, data © OpenStreet
 
 ## Contact
 
-Questions and bug reports: [GitHub Issues](https://github.com/vd-oncloud/iandmsite/issues) (English or Vietnamese).
+Questions and bug reports: [GitHub Issues](https://github.com/iandmlab/iandmsite/issues) (English or Vietnamese).

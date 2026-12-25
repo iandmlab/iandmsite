@@ -62,7 +62,7 @@ export function export3dm(site: any, opts: Export3dmOptions): Uint8Array {
   const gid = guid(site.id);
   const doc = new rh.File3dm();
   doc.applicationName = "I&M Site";
-  doc.applicationUrl = "https://github.com/vd-oncloud/iandmsite";
+  doc.applicationUrl = "https://github.com/iandmlab/iandmsite";
   doc.applicationDetails = `site-context ${site.schema_version} · ${site.region_pack.id} ${site.region_pack.version}`;
 
   // units + tolerance + Earth anchor (model origin = site centre)

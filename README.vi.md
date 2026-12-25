@@ -16,7 +16,7 @@ Làm tại I&M lab.
 ## Chạy nhanh (nếu bạn đã quen Git và Node)
 
 ```
-git clone https://github.com/vd-oncloud/iandmsite.git
+git clone https://github.com/iandmlab/iandmsite.git
 cd iandmsite
 npm install
 npm run dev          # → mở http://localhost:5178
@@ -35,7 +35,7 @@ node -v
 Phải ra phiên bản **v22.18 trở lên** (v24, v26… đều được). Báo *not recognized* thì đóng cửa sổ lệnh, mở cái mới rồi thử lại.
 
 **2. Lấy mã nguồn**, một trong hai cách:
-- có Git: `git clone https://github.com/vd-oncloud/iandmsite.git`
+- có Git: `git clone https://github.com/iandmlab/iandmsite.git`
 - không có Git: trên trang GitHub bấm **Code → Download ZIP**. Trên Windows, chuột phải file ZIP → **Extract All…** (mở ZIP mà không giải nén thì không chạy được). Thư mục tên `iandmsite-main`; nếu bên trong lại có một `iandmsite-main` nữa thì dùng thư mục bên trong: thư mục đúng là thư mục có file `package.json`.
 
 **3. Mở cửa sổ lệnh trong thư mục đó.** Windows: mở thư mục bằng File Explorer, bấm vào thanh địa chỉ, gõ `cmd`, Enter · macOS: gõ `cd ` trong Terminal, kéo thư mục thả vào cửa sổ, Enter.
@@ -236,4 +236,4 @@ Bản đồ nền của web app là OpenFreeMap (© OpenMapTiles, dữ liệu ©
 
 ## Liên hệ
 
-Câu hỏi, báo lỗi: [GitHub Issues](https://github.com/vd-oncloud/iandmsite/issues) (tiếng Việt hoặc tiếng Anh).
+Câu hỏi, báo lỗi: [GitHub Issues](https://github.com/iandmlab/iandmsite/issues) (tiếng Việt hoặc tiếng Anh).
