@@ -23,7 +23,7 @@ LAYERS = {
                   "names.primary AS name, is_underground", ""),
     "roads": ("transportation", "segment",
               "id, ST_AsWKB(geometry) geom, class, subclass, names.primary AS name, "
-              "list_filter(width_rules, w -> w.between IS NULL)[1].value AS width_src", "AND subtype = 'road'"),
+              "list_filter(width_rules, lambda w: w.between IS NULL)[1].value AS width_src", "AND subtype = 'road'"),
     "green": ("base", "land_use", "id, ST_AsWKB(geometry) geom, subtype, class",
               "AND class IN (" + ",".join(f"'{c}'" for c in XANH) + ")"),
     "water": ("base", "water", "id, ST_AsWKB(geometry) geom, subtype, class", ""),
