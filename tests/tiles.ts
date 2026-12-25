@@ -230,8 +230,17 @@ for (const pid of ["p1-box", "p2-overlap", "p3-polygon"]) {
   const n = (re: RegExp) => Number((hs.match(re)?.[1] ?? "0").replace(/,/g, ""));
   const drawn = [...hs.matchAll(/data-tier="[^"]+" data-n="(\d+)"/g)].reduce((a, m) => a + Number(m[1]), 0);
   const none = n(/data-legend="none" data-n="(\d+)"/), c = n(/data-legend="conf-C" data-n="(\d+)"/);
-  const got = [n(/([\d,]+)\/[\d,]+ buildings with height/), n(/[\d,]+\/([\d,]+) buildings with height/), n(/ C ([\d,]+) \(/)];
-  row(got[0] === drawn - none && got[1] === drawn && got[2] === c, `${pid} height footer = legend`, `footer ${got.join(" / ")} vs legend ${drawn - none} / ${drawn} / ${c}`);
+  const want = [drawn - none, drawn, c];
+  const read = (svg: string) => [/([\d,]+)\/[\d,]+ buildings with height/, /[\d,]+\/([\d,]+) buildings with height/, / C ([\d,]+) \(/]
+    .map((re) => Number((svg.match(re)?.[1] ?? "0").replace(/,/g, "")));
+  const got = read(hs);
+  row(got.join() === want.join(), `${pid} height footer = legend`, `footer ${got.join(" / ")} vs legend ${want.join(" / ")}`);
+  // every other sheet that prints the same line must agree with what the height sheet draws
+  const same = (Object.keys(TILES) as (keyof typeof TILES)[]).filter((tile) => tile !== "height")
+    .map((tile) => [tile, renderTile(site, { tile, lang: "en", proposal: prop })] as const).filter(([, svg]) => svg.includes("buildings with height"));
+  const off = same.filter(([, svg]) => read(svg).join() !== want.join());
+  row(same.length > 0 && !off.length, `${pid} footers of the other sheets = height legend`,
+    `${same.map(([tile]) => tile).join(", ")}${off.length ? ` · wrong: ${off.map(([tile, svg]) => `${tile} ${read(svg).join(" / ")}`).join("; ")}` : ""}`);
 }
 {
   const prop = JSON.parse(readFileSync(here("../schema/samples/proposal.p2-overlap.json"), "utf8"));

@@ -52,9 +52,16 @@ export function legend(c: Ctx, title: string, items: LegendItem[], notes: string
   return tag("g", { id: "legend" }, o.join(""));
 }
 
-/** Footer confidence line for tiles that read building heights: share of A/B/C/D + how many have a number. */
+/** Footer confidence line for tiles that read building heights: share of A/B/C/D + how many have a number. With a
+ *  proposal the sheet draws another set of buildings (hidden ones gone, masses in), so count those: site.summary still
+ *  describes the existing site. */
 export function heightConfidence(c: Ctx, label: string, withHeight: string): string {
-  const sm = c.site.summary, tot = sm.buildings_in_frame, lang = c.lang;
+  const inb = c.site.proposal ? c.site.buildings.filter((b: any) => b.in_frame) : null;
+  const sm = inb ? {
+    buildings_in_frame: inb.length,
+    buildings_with_height: inb.filter((b: any) => b.height_m != null).length,
+    by_confidence: Object.fromEntries(["A", "B", "C", "D"].map((k) => [k, inb.filter((b: any) => b.confidence === k).length])),
+  } : c.site.summary, tot = sm.buildings_in_frame, lang = c.lang;
   const lv = (["A", "B", "C", "D"] as const).filter((k) => sm.by_confidence[k] > 0);
   return `${label}: ` + lv.map((k) => `${k} ${int(sm.by_confidence[k], lang)} (${pctOf(sm.by_confidence[k], tot, lang)})`).join(" · ") +
     ` · ${int(sm.buildings_with_height, lang)}/${int(tot, lang)} ${withHeight}` +

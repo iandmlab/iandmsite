@@ -3,6 +3,7 @@
 import { T } from "../i18n.ts";
 import { answer, baseShown, footer, frameAndHeader, MAP_BOTTOM, page, text, type Ctx } from "../chrome.ts";
 import { int, pathD, pct, tag } from "../svg.ts";
+import { heightConfidence } from "../parts.ts";
 
 export function height(c: Ctx): string {
   const { site, s, v, lang } = c, col = s.color, t = T[lang];
@@ -79,19 +80,7 @@ export function height(c: Ctx): string {
   }
   o.push(tag("g", { id: "legend" }, leg.join("")));
 
-  // footer: overall height confidence = share of A/B/C among buildings in the frame + how many have a number.
-  // With a proposal the sheet draws another set of buildings (hidden ones gone, masses in), so count what is drawn:
-  // site.summary still describes the existing site.
-  const sm = site.proposal ? {
-    buildings_in_frame: inb.length,
-    buildings_with_height: inb.filter((b: any) => b.height_m != null).length,
-    by_confidence: Object.fromEntries(["A", "B", "C", "D"].map((k) => [k, inb.filter((b: any) => b.confidence === k).length])),
-  } : site.summary, tot = sm.buildings_in_frame;
-  const lv = (["A", "B", "C", "D"] as const).filter((k) => sm.by_confidence[k] > 0);
-  const conf = `${t.confidence}: ` + lv.map((k) => `${k} ${int(sm.by_confidence[k], lang)} (${pct(sm.by_confidence[k], tot, lang)})`).join(" · ") +
-    ` · ${int(sm.buildings_with_height, lang)}/${int(tot, lang)} ${t.with_height}` +
-    (site.proposal ? ` · U ${int(site.proposal.stats.masses.length, lang)} ${lang === "vi" ? "khối đề xuất" : "proposed masses"}` : "");
-  o.push(footer(c, conf));
+  o.push(footer(c, heightConfidence(c, t.confidence, t.with_height)));
   o.push("</svg>");
   return o.join("\n") + "\n";
 }
