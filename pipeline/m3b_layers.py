@@ -180,9 +180,23 @@ def trees(con, scope, geom_region, rep):
             if c.area > 0:   # ô chỉ chạm mép vùng (vd vùng là đúng một ô) cho giao là đường thẳng → không có điểm ảnh
                 cells.append((f"{i}_{j}", c))
     rows, px_tree, px_masked, px_all = [], 0, 0, 0
-    for cid, cg in cells:
+    parts = []   # a cell can cross the edge of a canopy raster (0.703 deg wide): read every raster it touches
+    for cid, c in cells:
+        x0, y0, x1, y1 = c.bounds
+        covered, used = 0.0, []
+        for q in sorted({quadkey(x, y, CHM_ZOOM) for x in (x0, x1) for y in (y0, y1)}):
+            with rasterio.open(SRC / f"chm_{q}.tif") as r:
+                lo, hi = to4326.transform(r.bounds.left, r.bounds.bottom), to4326.transform(r.bounds.right, r.bounds.top)
+            p = c.intersection(box(*lo, *hi))
+            if p.area > 0:
+                parts.append((cid, q, p))
+                covered += p.area
+            used.append(f"chm_{q}.tif")
+        if covered < c.area * (1 - 1e-6):   # never drop trees in silence
+            raise SystemExit(f"M3b trees {cid}: ảnh tán cây chỉ phủ {covered / c.area:.0%} ô này. "
+                             f"Xoá {', '.join(used)} trong {SRC} rồi chạy lại đúng lệnh cũ.")
+    for cid, q, cg in parts:
         x0, y0, x1, y1 = cg.bounds
-        q = quadkey((x0 + x1) / 2, (y0 + y1) / 2, CHM_ZOOM)
         with rasterio.open(SRC / f"chm_{q}.tif") as r:
             bx0, by0 = to3857.transform(x0, y0); bx1, by1 = to3857.transform(x1, y1)
             win = from_bounds(bx0, by0, bx1, by1, r.transform).round_offsets().round_lengths()
@@ -216,7 +230,7 @@ def trees(con, scope, geom_region, rep):
                     continue
             ww, ss, ee, nn = gw.bounds
             rows.append([None, v, shapely.to_wkb(gw), (ww + ee) / 2, (ss + nn) / 2, cid])
-        print(f"M3b trees {cid}: {a.shape} px · cây {int(tree.sum())} px · {len(polys)} mảng", flush=True)
+        print(f"M3b trees {cid} (raster {q}): {a.shape} px · cây {int(tree.sum())} px · {len(polys)} mảng", flush=True)
     rows.sort(key=lambda r: (r[5], round(r[4], 6), round(r[3], 6), r[1]))
     for k, r in enumerate(rows, 1):
         r[0] = f"t{k:07d}"
