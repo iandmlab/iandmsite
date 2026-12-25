@@ -41,6 +41,10 @@ Run `npm run dev` (or reload the page if it is already running). The new area ap
 
 The AI server (MCP) reads one pack at a time and does not switch by itself. To use this area there, set `IANDMSITE_PACK` to the full path of that version folder (the one with `manifest.json`): see [Use with AI](../README.md#use-with-ai-optional).
 
+## After updating the app
+
+Updating does not rebuild the areas you already built. When the [CHANGELOG](../CHANGELOG.md) says to rebuild them (the current one does), delete the old area's two folders, then run the same command again. For the example above they are `data/packs/vn-dn/v2026.Q4-e1082n160` and `data/work/vn-dn-e1082n160`. Keep `data/work/src/`: it holds the large downloads. If you updated by downloading the ZIP again, your areas are still in the old folder.
+
 ## Time and size (measured)
 
 One 0.1° cell in Da Nang (`--tam 108.25,15.95`, 6 Dec 2026, 16 threads, fibre connection):

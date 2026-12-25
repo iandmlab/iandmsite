@@ -56,7 +56,7 @@ npm run dev
 
 Khi hiện `Local: http://localhost:5178/` thì tự mở địa chỉ đó trong trình duyệt (app không tự bật trình duyệt). Lúc này cửa sổ lệnh đứng yên là bình thường: **giữ nó mở** trong lúc dùng app, bấm `Ctrl + C` trong đó để tắt. Lần đầu nếu Windows Firewall hỏi về Node.js thì có thể bấm *Cancel*: app chỉ nói chuyện với chính máy bạn. Lần sau chỉ cần làm lại bước 3 và 5.
 
-**Cập nhật bản mới:** `git pull` rồi `npm install` (hoặc tải lại ZIP).
+**Cập nhật bản mới:** `git pull` rồi `npm install` (hoặc tải lại ZIP). Vùng bạn tự dựng có thể cần dựng lại: xem [Sau khi cập nhật app](docs/tu-dung-vung.md#sau-khi-cập-nhật-app).
 
 ## Dùng app
 

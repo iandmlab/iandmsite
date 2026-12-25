@@ -41,6 +41,10 @@ Chạy `npm run dev` (hoặc tải lại trang nếu app đang mở). Vùng mớ
 
 Server AI (MCP) mỗi lần đọc một gói và không tự đổi. Muốn dùng vùng này ở đó, đặt `IANDMSITE_PACK` là đường dẫn đầy đủ của thư mục phiên bản ấy (thư mục có `manifest.json`): xem [README](../README.vi.md#dùng-kèm-ai-không-bắt-buộc).
 
+## Sau khi cập nhật app
+
+Cập nhật không tự dựng lại các vùng bạn đã dựng. Khi [CHANGELOG](../CHANGELOG.md) bảo dựng lại (bản hiện tại có), xoá hai thư mục của vùng cũ rồi chạy lại đúng lệnh cũ. Với ví dụ ở trên đó là `data/packs/vn-dn/v2026.Q4-e1082n160` và `data/work/vn-dn-e1082n160`. Giữ `data/work/src/`: các file tải nặng nằm ở đó. Nếu bạn cập nhật bằng cách tải lại ZIP thì các vùng vẫn nằm ở thư mục cũ.
+
 ## Thời gian và dung lượng (đo thật)
 
 Một ô 0,1° ở Đà Nẵng (`--tam 108.25,15.95`, 06.12.2026, 16 luồng, cáp quang):

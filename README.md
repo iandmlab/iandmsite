@@ -56,7 +56,7 @@ npm run dev
 
 When it prints `Local: http://localhost:5178/`, open that address in your browser yourself (it does not open by itself). The terminal then looks idle: that is normal, **keep it open** while you use the app, and press `Ctrl + C` in it to stop. If Windows Firewall asks about Node.js the first time, you can choose *Cancel*: the app only talks to your own computer. Next time you only repeat step 3 and step 5.
 
-**Update to a newer version:** `git pull` then `npm install` (or download the ZIP again).
+**Update to a newer version:** `git pull` then `npm install` (or download the ZIP again). Areas you built yourself may need rebuilding: see [After updating the app](docs/build-your-area.md#after-updating-the-app).
 
 ## Using the app
 
