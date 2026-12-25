@@ -21,6 +21,8 @@ The **code** in this repository is MIT ([LICENSE](LICENSE)). The **data** is not
 | terrain | Copernicus DEM GLO-30 | Copernicus DEM licence | © DLR e.V. 2010–2014, © Airbus Defence and Space GmbH 2014–2018, provided under COPERNICUS by the EU and ESA |
 | wind | ERA5 reanalysis via Open-Meteo (2016–2025) | CC BY 4.0 | Copernicus ERA5 via Open-Meteo.com |
 
+**Terrain (Copernicus DEM licence, article 6 (c)):** "The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30."
+
 Building footprints reach Overture from OpenStreetMap, Google Open Buildings and Microsoft ML Building Footprints. In the sample pack: Google 14,270 · OpenStreetMap 4,070 · Microsoft 1,504 (column `footprint_dataset`). Overture redistributes all of them under ODbL.
 
 Each pack's `manifest.json` lists its sources, licences and attribution strings, and which layer uses which source. Every sheet the app draws prints the attribution of the sources it used in its footer. A `.3dm` carries it in the document's User Text, and a `site.json` carries it in `sources`.
