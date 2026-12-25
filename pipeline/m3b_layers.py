@@ -188,7 +188,9 @@ def trees(con, scope, geom_region, rep):
             win = from_bounds(bx0, by0, bx1, by1, r.transform).round_offsets().round_lengths()
             a = r.read(1, window=win)
             tf = r.window_transform(win)
-        inside = features.rasterize([(shapely.transform(cg, lambda xy: np.column_stack(to3857.transform(xy[:, 0], xy[:, 1]))), 1)],
+        if a.size == 0:   # sliver from floating-point noise on the edge of a --o square: no pixel
+            continue
+        inside =features.rasterize([(shapely.transform(cg, lambda xy: np.column_stack(to3857.transform(xy[:, 0], xy[:, 1]))), 1)],
                                     out_shape=a.shape, transform=tf, dtype="uint8")
         bl = con.execute(f"""SELECT geom FROM '{b}' WHERE cx BETWEEN {x0 - 0.002} AND {x1 + 0.002} AND cy BETWEEN {y0 - 0.002} AND {y1 + 0.002}""").fetchall()
         bg = shapely.transform(shapely.from_wkb([bytes(x[0]) for x in bl]), lambda xy: np.column_stack(to3857.transform(xy[:, 0], xy[:, 1])))
