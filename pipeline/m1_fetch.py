@@ -143,15 +143,27 @@ def quadkey(lon, lat, z):
     return "".join(str((1 if x & (1 << (i - 1)) else 0) + (2 if y & (1 << (i - 1)) else 0)) for i in range(z, 0, -1))
 
 
+def canopy_tiles(bounds):
+    """Canopy rasters (z9 quadkeys) under the corners of one download cell, or of the part of it inside the area."""
+    x0, y0, x1, y1 = bounds
+    return sorted({quadkey(x, y, CHM_ZOOM) for x in (x0, x1) for y in (y0, y1)})
+
+
+def dem_tiles(bounds, pad=0.02):
+    """Every 1 degree terrain tile of the area plus the padding of M3b terrain (VN: north, east)."""
+    w, s, e, n = bounds
+    return [f"N{y:02d}_00_E{x:03d}_00" for y in range(math.floor(s - pad), math.floor(n + pad) + 1)
+            for x in range(math.floor(w - pad), math.floor(e + pad) + 1)]
+
+
 def rasters(geom):
     """B5 đợt 2: ô raster phủ vùng — tán cây Meta (quadkey z9, ~78 km, GeoTIFF 1 m, ~400 MB/ô) và Copernicus DEM
     GLO-30 (ô 1°). Tải nguyên ô vào data/work/src/ (dùng chung mọi phạm vi), có rồi thì bỏ qua."""
     import urllib.error, urllib.request
-    w, s, e, n = geom.bounds
-    corners = [(x, y) for x in (w, e) for y in (s, n)]
-    chm = sorted({quadkey(x, y, CHM_ZOOM) for x, y in corners})
-    # DEM theo vùng + đệm 0,02° như M3b terrain (vùng sát đường độ chẵn cần cả ô bên kia)
-    dem = sorted({f"N{math.floor(y):02d}_00_E{math.floor(x):03d}_00" for x in (w - 0.02, e + 0.02) for y in (s - 0.02, n + 0.02)})  # VN: bắc, đông
+    # cell by cell, not from the corners of the whole area: a province is wider than several rasters
+    parts = [c.intersection(geom) for _, c in cells(geom)]
+    chm = sorted({q for p in parts if p.area > 0 for q in canopy_tiles(p.bounds)})
+    dem = dem_tiles(geom.bounds)   # DEM theo vùng + đệm 0,02° như M3b terrain (vùng sát đường độ chẵn cần cả ô bên kia)
     jobs = [(f"chm_{q}.tif", CHM_URL.format(q=q)) for q in chm] + [(f"dem_{d}.tif", DEM_URL.format(d=d)) for d in dem]
     src = DATA / "work" / "src"
     src.mkdir(parents=True, exist_ok=True)

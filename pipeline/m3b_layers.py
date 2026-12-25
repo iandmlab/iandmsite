@@ -20,8 +20,8 @@ from shapely.geometry import box, mapping, shape
 sys.path.insert(0, str(Path(__file__).parent))
 from config import (DATA, FETCH_CELL, PLACE_MIN_CONF, USE_GROUPS, USE_FROM_SUBTYPE, USE_FROM_CLASS, USE_FROM_PLACE,  # noqa: E402
                     FAC_FROM_LANDUSE, FAC_FROM_PLACE, FAC_PLACE_MIN_CONF,
-                    USE_SNAP_M, EPSG, TREE_MIN_H, TREE_BANDS, TREE_MIN_PATCH, TREE_SIMPLIFY, DEM_MIN_WIN, CHM_ZOOM, duck)
-from m1_fetch import work, region, quadkey  # noqa: E402
+                    USE_SNAP_M, EPSG, TREE_MIN_H, TREE_BANDS, TREE_MIN_PATCH, TREE_SIMPLIFY, DEM_MIN_WIN, duck)
+from m1_fetch import work, region, canopy_tiles, dem_tiles  # noqa: E402
 
 SRC = DATA / "work" / "src"
 
@@ -184,7 +184,7 @@ def trees(con, scope, geom_region, rep):
     for cid, c in cells:
         x0, y0, x1, y1 = c.bounds
         covered, used = 0.0, []
-        for q in sorted({quadkey(x, y, CHM_ZOOM) for x in (x0, x1) for y in (y0, y1)}):
+        for q in canopy_tiles(c.bounds):
             with rasterio.open(SRC / f"chm_{q}.tif") as r:
                 lo, hi = to4326.transform(r.bounds.left, r.bounds.bottom), to4326.transform(r.bounds.right, r.bounds.top)
             p = c.intersection(box(*lo, *hi))
@@ -265,8 +265,7 @@ def terrain(con, scope, geom_region, rep):
     w, s, e, n = geom_region.bounds
     pad = 0.02                                       # khu đất ở rìa vùng vẫn có lưới đủ R 800 m + đệm
     w, s, e, n = w - pad, s - pad, e + pad, n + pad
-    tiles = sorted({f"N{math.floor(y):02d}_00_E{math.floor(x):03d}_00" for x in (w, e) for y in (s, n)})
-    tiles = [t for t in tiles if (SRC / f"dem_{t}.tif").exists()]       # ô toàn biển: Copernicus không có (M1 bỏ qua)
+    tiles = [t for t in dem_tiles(geom_region.bounds, pad) if (SRC / f"dem_{t}.tif").exists()]       # ô toàn biển: Copernicus không có (M1 bỏ qua)
     if not tiles:
         raise SystemExit("M3b terrain: không có ô DEM nào cho vùng (M1 chưa tải?)")
     if len(tiles) == 1:
