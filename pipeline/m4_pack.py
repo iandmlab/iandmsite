@@ -11,7 +11,7 @@ sha256/byte từng file) → qua mới đổi tên thành <version>/; hỏng th�
 
 Chạy: py -3.12 pipeline/m4_pack.py core|full [--quarter 2026.Q4]
 """
-import gzip, hashlib, json, math, shutil, subprocess, sys, time
+import gzip, hashlib, json, math, shutil, subprocess, sys, time, warnings
 from datetime import date
 from pathlib import Path
 import shapely
@@ -51,6 +51,8 @@ def coverage(geom, epsg, wards=None):
     from shapely.geometry import mapping
     from shapely.ops import transform
     from pyproj import Transformer
+    # shapely 2.2 deprecates ops.transform (still valid with shapely>=2.0) and the warning prints a local path.
+    warnings.filterwarnings("ignore", message=r"The 'shapely\.ops\.transform\(\)' function is deprecated", category=DeprecationWarning)
     simp = shapely.set_precision(geom.simplify(0.00008, preserve_topology=True), 1e-7)
     km2 = transform(Transformer.from_crs(4326, epsg, always_xy=True).transform, geom).area / 1e6
     out = dict(coverage_wgs84=json.loads(json.dumps(mapping(simp))), coverage_km2=round(km2, 2))
