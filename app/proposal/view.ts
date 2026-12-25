@@ -285,7 +285,7 @@ export class ProposalView {
     }
     if (a === "svg") this.h.save(this.svgOf(this.cur), "image/svg+xml", `${this.h.site.id}__${p.id}__${this.cur}__${this.h.style()}__${this.h.lang()}.svg`);
     if (a === "shadow-svg") this.h.save(this.svgOf("shadow"), "image/svg+xml", `${this.h.site.id}__${p.id}__shadow-${this.date}-${this.hour}h${this.cmp ? "-so-sanh" : ""}__${this.h.style()}__${this.h.lang()}.svg`);
-    if (a === "big") this.h.big(this.svgOf(this.cur), `<div class="info"><div class="no">${this.w("big_no")}</div><h2>${esc(this.title(this.cur))}</h2><p class="q">${esc(question(this.cur, this.h.lang()) ?? "")}</p></div>`);
+    if (a === "big") this.h.big(this.svgOf(this.cur), `<div class="lbi"><div class="no">${this.w("big_no")}</div><h2>${esc(this.title(this.cur))}</h2><p class="q">${esc(question(this.cur, this.h.lang()) ?? "")}</p></div>`);
     if (a === "3dm") {
       try { const b = await this.h.make3dm(this.doc()); this.h.save(b, "application/octet-stream", `${this.h.site.id}__${p.id}.3dm`); }
       catch (e: any) { console.error(e); this.h.say(this.f("err_3dm", { e: e.message ?? e }), true); }
