@@ -225,6 +225,13 @@ for (const pid of ["p1-box", "p2-overlap", "p3-polygon"]) {
   }
   const hid = Number(renderTile(site, { tile: "height", proposal: prop }).match(/<g id="proposal"[^>]*data-hidden="(\d+)"/)?.[1]);
   row(hid === e.hidden, `${pid} A3b hidden inside boundary`, `${hid} vs ${e.hidden} (shapely centroid)`);
+  // height sheet: the footer counts the buildings the sheet draws (hidden ones gone, masses in), like its legend
+  const hs = renderTile(site, { tile: "height", lang: "en", proposal: prop });
+  const n = (re: RegExp) => Number((hs.match(re)?.[1] ?? "0").replace(/,/g, ""));
+  const drawn = [...hs.matchAll(/data-tier="[^"]+" data-n="(\d+)"/g)].reduce((a, m) => a + Number(m[1]), 0);
+  const none = n(/data-legend="none" data-n="(\d+)"/), c = n(/data-legend="conf-C" data-n="(\d+)"/);
+  const got = [n(/([\d,]+)\/[\d,]+ buildings with height/), n(/[\d,]+\/([\d,]+) buildings with height/), n(/ C ([\d,]+) \(/)];
+  row(got[0] === drawn - none && got[1] === drawn && got[2] === c, `${pid} height footer = legend`, `footer ${got.join(" / ")} vs legend ${drawn - none} / ${drawn} / ${c}`);
 }
 {
   const prop = JSON.parse(readFileSync(here("../schema/samples/proposal.p2-overlap.json"), "utf8"));
