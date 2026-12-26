@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Areas outside Vietnam:** `pipeline/run.py --tam lon,lat` now also builds a 0.1° cell in another country, on land in the northern hemisphere from 0.1° E to 109.5° E. There, Shadows uses the standard time of the place (no daylight saving), Wind rose is split by months (Nov–Apr, May–Oct) instead of dry and wet season, and the four sheets without data no longer say "in Vietnam". Where Google Open Buildings 2.5D has no reading, buildings without a height stay empty. Areas in Vietnam are unchanged.
+
 ## v0.2.3 — 2026-12-26
 
 Buildings with no height in the open data are now sorted and filled in when you build an area, and one margin fix on the English Sun hours sheet. The shipped Ben Thanh sample is unchanged.

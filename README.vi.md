@@ -4,7 +4,7 @@
 
 Chọn một khu đất ở **TP.HCM**, khung tròn hoặc vuông → nhận bộ **tấm phân tích khu đất** (nhà, chiều cao, đường, cây xanh, nắng, bóng đổ, gió, đi bộ…), tấm nào cũng ghi rõ nguồn dữ liệu và mức tin cậy, một **diagram tách lớp** xuất được SVG vector, cùng file **.3dm** khối hiện trạng mở trong Rhino. Phác khối của bạn là 4 tấm được tính lại theo khối đó. Chạy hoàn toàn **trên máy của bạn**, chỉ dùng dữ liệu mở.
 
-- **Hiện tại:** TP.HCM. Bản tải về kèm **vùng mẫu 3 × 3 km quanh chợ Bến Thành**; vùng khác ở Việt Nam bạn tự dựng bằng một lệnh, xem [docs/tu-dung-vung.md](docs/tu-dung-vung.md) (Python, khoảng 10–15 phút cho mỗi ô 11 × 11 km).
+- **Hiện tại:** TP.HCM. Bản tải về kèm **vùng mẫu 3 × 3 km quanh chợ Bến Thành**; vùng khác bạn tự dựng bằng một lệnh, ở Việt Nam hoặc nơi khác thuộc bán cầu Bắc từ 0,1° đến 109,5° Đông, xem [docs/tu-dung-vung.md](docs/tu-dung-vung.md) (Python, khoảng 10–15 phút cho mỗi ô 11 × 11 km).
 - **Giao diện tiếng Việt hoặc tiếng Anh**, sáng hoặc tối, lần đầu theo máy của bạn.
 - **Dùng cho:** giai đoạn ý tưởng của thiết kế kiến trúc. **Không phải bản đồ, không phải sản phẩm đo đạc, không dùng cho hồ sơ xin phép.** Đọc [DISCLAIMER.md](DISCLAIMER.md) trước khi dùng.
 - **AI không bắt buộc.** App tự đủ: bấm chuột là ra tấm. Trợ lý AI có hỗ trợ MCP (Claude, Codex, Gemini…) có thể điều khiển cùng bộ máy bằng lời, xem [Dùng kèm AI](#dùng-kèm-ai-không-bắt-buộc).
@@ -112,7 +112,7 @@ Khi hiện `Local: http://localhost:5178/` thì tự mở địa chỉ đó tron
 ## Bạn nhận được gì
 
 **18 tấm** từ dữ liệu mở: Tổng quan · Nền nhà · Chiều cao · Cao tầng · Thấp tầng · Công năng nhà · Công trình công cộng · Mật độ · Ô phố · Đường · Đi bộ 5/10/15′ · Cây xanh & mặt nước · Cây · Địa hình · Giờ nắng · Bóng đổ · Hoa gió · Mức tin dữ liệu.
-Thêm **4 tấm "Việt Nam chưa có dữ liệu mở"** (Quy hoạch, Khu đặc biệt, Địa chính, Kích thước lô) ghi nên dùng nguồn nào thay, nên file zip có **22 tấm**.
+Thêm **4 tấm chưa có dữ liệu** (Quy hoạch, Khu đặc biệt, Địa chính, Kích thước lô: Việt Nam không có dữ liệu mở, nước khác thì app chưa có nguồn) ghi nên dùng nguồn nào thay, nên file zip có **22 tấm**.
 
 Mỗi tấm có 2 khung (Tròn / Vuông), 2 kiểu nền (Paper / Dark) và 2 ngôn ngữ (Việt / Anh). Mọi con số in trên tấm đều tính từ dữ liệu trong file khu đất; tấm nào cũng ghi nguồn, giấy phép và mức tin:
 

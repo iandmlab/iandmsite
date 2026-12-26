@@ -29,9 +29,10 @@ py -3.12 pipeline/run.py --tinh "Đà Nẵng"              # cả tỉnh (lớn:
 ```
 
 - `--tam` là lệnh thẻ trong app đưa cho bạn: điểm bạn vừa bấm. Tỉnh được tìm theo điểm.
+- **Ngoài Việt Nam** chỉ dùng được `--tam`, với điểm trên đất liền ở bán cầu Bắc, từ 0,1° đến 109,5° Đông: `--tam 100.489,13.744` dựng ô ở Bangkok chứa Wat Arun, thành gói `data/packs/th/v2026.Q4-e1004n137`. Cả ô vuông được dựng, không cắt theo ranh nào.
 - `--tinh` nhận tên tỉnh, thành phố có dấu hay không dấu ("Da Nang", "Thành phố Đà Nẵng"), theo sắp xếp hành chính 2025 (34 tỉnh). Gõ sai tên thì lệnh in danh sách đầy đủ.
 - `--o` là cạnh ô vuông tính bằng độ, bội của 0,1.
-- **Khu đất sát mép ô?** `--tam` dựng ô lưới cố định mà điểm rơi vào (mép ô nằm ở các số chẵn một phần mười độ: 108,2, 108,3 …), không phải ô vuông lấy điểm làm tâm, nên khu sát mép sẽ bị cụt ở đó. Thêm `--o 0.3` để dựng ô ấy cùng vòng ô bao quanh (9 ô ≈ 33 × 33 km, chạy lâu hơn nhiều). `--o 0.2` nhỏ hơn nhưng chỉ thêm các ô phía đông và phía bắc. Nếu đã dựng ô đơn thì xoá thư mục của nó trong `data/packs/`: chỗ các vùng chồng nhau, app mở vùng nhỏ nhất. Chỉ phần nằm trong tỉnh của điểm được dựng.
+- **Khu đất sát mép ô?** `--tam` dựng ô lưới cố định mà điểm rơi vào (mép ô nằm ở các số chẵn một phần mười độ: 108,2, 108,3 …), không phải ô vuông lấy điểm làm tâm, nên khu sát mép sẽ bị cụt ở đó. Thêm `--o 0.3` để dựng ô ấy cùng vòng ô bao quanh (9 ô ≈ 33 × 33 km, chạy lâu hơn nhiều). `--o 0.2` nhỏ hơn nhưng chỉ thêm các ô phía đông và phía bắc. Nếu đã dựng ô đơn thì xoá thư mục của nó trong `data/packs/`: chỗ các vùng chồng nhau, app mở vùng nhỏ nhất. Ở Việt Nam, chỉ phần nằm trong tỉnh của điểm được dựng.
 
 Chạy xong bạn thấy dòng `gate: PASS …` và thư mục gói mới, ví dụ `data/packs/vn-dn/v2026.Q4-e1082n160`.
 
@@ -68,7 +69,7 @@ Một ô 0,1° ở Đà Nẵng (`--tam 108.25,15.95`, 06.12.2026, 16 luồng, c�
 
 | Bước | Làm | Lưu ở |
 |---|---|---|
-| M1 tải | ranh tỉnh, rồi nhà, đường, cây xanh, mặt nước, địa điểm, sử dụng đất theo từng ô 0,1° từ Overture Maps; raster chiều cao tán, địa hình | `data/work/<phạm vi>/m1`, `data/work/src` |
+| M1 tải | ranh tỉnh (ngoài Việt Nam: ô vuông), rồi nhà, đường, cây xanh, mặt nước, địa điểm, sử dụng đất theo từng ô 0,1° từ Overture Maps; raster chiều cao tán, địa hình | `data/work/<phạm vi>/m1`, `data/work/src` |
 | M2 ghép | ước chiều cao nhà từ Google Open Buildings 2.5D khi Overture không có; bề rộng đường; hoa gió (ERA5, 10 năm) | `m2` |
 | M3 kiểm | sửa hình, bỏ trùng footprint, gán mức tin cho từng chiều cao | `m3` |
 | M3b lớp | công năng nhà, công trình công cộng, cây, địa hình | `m3` |
@@ -82,6 +83,8 @@ Chạy dở (mất mạng, tắt máy) thì chạy lại đúng lệnh cũ là t
 - **Độ phủ không đều.** Footprint lấy từ OpenStreetMap, Google, Microsoft qua Overture. Thành phố lớn phủ tốt; thị trấn, nông thôn ít footprint và rất ít chiều cao đo được, nên nhiều nhà mang mức tin B (ước) hoặc C.
 - **Chiều cao ước từ Google Open Buildings 2.5D dừng ở năm 2023.** Nhà mới hơn không có số ước.
 - **Tán cây** (Meta & WRI, 1 m) từ ảnh vệ tinh 2016 trở đi; **địa hình** là Copernicus GLO-30, mô hình bề mặt 30 m có cả nhà và cây (cao độ mặt đất là ước).
+- **Ngoài Việt Nam, chiều cao tuỳ nơi.** Google Open Buildings 2.5D phủ châu Phi, Nam Á, Đông Nam Á và Mỹ Latinh, có chỗ hổng. Nơi Google không đo (ví dụ châu Âu) thì không tự điền: nhà không có chiều cao trong Overture để trống.
+- **Ngoài Việt Nam, giờ và mùa khác đi.** Tấm Bóng đổ dùng giờ chuẩn của nơi đó quanh năm, không tính giờ mùa hè, và ghi rõ trên tấm. Tấm Hoa gió chia tháng 11–4 và tháng 5–10, thay cho mùa khô và mùa mưa của Việt Nam. Quy hoạch, Khu đặc biệt, Địa chính, Kích thước lô chưa có nguồn ngoài Việt Nam.
 - **Gió** là ERA5 lưới 0,25° (≈ 28 km): một hoa gió đại diện cho cả một vùng rộng.
 - **Địa danh** trong ô tìm kiếm chỉ chọn tay cho TP.HCM; nơi khác tìm được theo tên đường.
 - **Phía đông 109,5° Đông** (đảo xa bờ) bị từ chối, như ở mọi phần của app.
