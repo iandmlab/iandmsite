@@ -28,7 +28,8 @@ LAYER_SRC = {"buildings": ["overture-buildings", "google-open-buildings-25d"], "
              # B5 đợt 2
              "facilities": ["overture-base", "overture-buildings", "overture-places"], "trees": ["meta-canopy-height"],
              "terrain": ["copernicus-dem-glo30"]}
-LAYER_SRC["buildings"] = LAYER_SRC["buildings"] + ["overture-places"]          # công năng nhà suy từ POI (mức C)
+LAYER_SRC["buildings"] = LAYER_SRC["buildings"] + ["overture-places",          # công năng nhà suy từ POI (mức C)
+                                                   "copernicus-dem-glo30"]     # chiều cao tự điền của hình lớn (M3); app dựa vào tên này để đọc cột flag
 EXTRA = ("facilities", "trees", "terrain")                                      # lớp M3b (m3b_layers.py)
 # thuộc tính đưa vào vector tile (tối thiểu cho bản đồ chọn khu đất)
 MVT_PROPS = {"buildings": "height_m AS h, tier::INTEGER AS tier, confidence AS conf", "roads": "class, level::INTEGER AS level, name",
@@ -109,7 +110,7 @@ def pmtiles(con, scope, out, bounds):
         wr.finalize(dict(tile_type=TileType.MVT, tile_compression=Compression.GZIP, min_zoom=ZMIN, max_zoom=ZMAX,
                          min_lon_e7=int(w_ * 1e7), min_lat_e7=int(s_ * 1e7), max_lon_e7=int(e_ * 1e7), max_lat_e7=int(n_ * 1e7),
                          center_zoom=14, center_lon_e7=int((w_ + e_) / 2 * 1e7), center_lat_e7=int((s_ + n_) / 2 * 1e7)),
-                    dict(name="I&M Site basemap", attribution="© Overture Maps Foundation, OpenStreetMap contributors (ODbL) · Google Open Buildings 2.5D (CC BY 4.0)",
+                    dict(name="I&M Site basemap", attribution="© Overture Maps Foundation, OpenStreetMap contributors (ODbL) · Google Open Buildings 2.5D (CC BY 4.0) · Copernicus DEM GLO-30 © DLR, Airbus",
                          vector_layers=[dict(id=k, fields={}, minzoom=MVT_ZMIN[k], maxzoom=ZMAX) for k in MVT_PROPS]))
     return len(tiles)
 

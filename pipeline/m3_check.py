@@ -3,6 +3,8 @@
 Nhà   : hình hợp lệ (sửa bằng make_valid, giữ phần đa giác) · bỏ nhà ngầm và footprint < 2 m² · bỏ trùng (chồng ≥ 80 %
         diện tích nhà lớn — tháp trong khối đế không phải trùng; giữ nhà có số Overture > có ước Google > lớn hơn) · chiều cao + mức tin theo
         (A số Overture · B số tầng Overture × 3,3 m, hoặc ước Google 2.5D và ≥ 30 m² · C còn lại) · bậc Q25 · cờ khả nghi (A < 2,5 m).
+        Hình Google đọc < 2 m và không có số nào khác, theo thứ tự: của Microsoft → để trống, cờ "maybe-gone" · ≥ 600 m² → GLO-30 trừ
+        mặt đất · còn lại → 5 m. Số điền luôn là mức C.
 Độ phủ: theo phường (và quận cũ ở khu lõi): số nhà, % có chiều cao, A/B/C.
 Đường / xanh / nước: hình hợp lệ, bỏ rỗng.
 Ra    : work/<scope>/m3/{buildings,roads,green,water}.parquet (geom WKB WGS84) · m3/check.json · m3/coverage.csv
@@ -18,7 +20,9 @@ import shapely
 from shapely.geometry import shape
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import (FLOOR_H, FLOOR_METHOD, MIN_AREA_B, MIN_EST_HEIGHT, MIN_FOOTPRINT, SUSPECT_A, DUP_OVERLAP, TIER, LEVEL, duck, msg)  # noqa: E402
+from config import (DATA, EPSG, FLOOR_H, FLOOR_METHOD, MIN_AREA_B, MIN_EST_HEIGHT, MIN_FOOTPRINT, SUSPECT_A, DUP_OVERLAP, TIER, LEVEL,
+                    GONE_DATASET, GONE_FLAG, GLO30_MIN_AREA, GLO30_PAD, GLO30_GROUND_R, GLO30_GROUND_P, GLO30_METHOD, DEFAULT_H,
+                    DEFAULT_METHOD, duck, msg)  # noqa: E402
 from m1_fetch import work, region  # noqa: E402
 from m2_merge import to_utm  # noqa: E402
 
@@ -37,6 +41,66 @@ def fix(geoms):
     for i in np.where(bad)[0]:
         out[i] = polygonal(shapely.make_valid(geoms[i]))
     return out, int(bad.sum())
+
+
+def glo30_heights(utm, dem_files, epsg=EPSG):
+    """Chiều cao ít nhất của từng hình từ GLO-30: DSM lớn nhất trong hình nới GLO30_PAD (hình không chứa điểm nào: nội suy 4 điểm
+    gần nhất) trừ mặt đất (phân vị GLO30_GROUND_P trong GLO30_GROUND_R quanh tâm). NaN khi không có ô DEM."""
+    import rasterio
+    from pyproj import Transformer
+    from rasterio.windows import Window, from_bounds
+    out = np.full(len(utm), np.nan)
+    to84, toutm = Transformer.from_crs(epsg, 4326, always_xy=True), Transformer.from_crs(4326, epsg, always_xy=True)
+    srcs = [rasterio.open(f) for f in dem_files]
+    try:
+        for i, g in enumerate(utm):
+            c = shapely.centroid(g)
+            x0, y0, x1, y1 = shapely.union(shapely.buffer(c, GLO30_GROUND_R), shapely.buffer(g, GLO30_PAD)).bounds
+            lon, lat = to84.transform([x0, x1, x0, x1], [y0, y0, y1, y1])
+            pts = []
+            for r in srcs:   # hình sát mép ô 1°: lấy điểm của mọi ô chạm tới
+                b = r.bounds
+                w, s, e, n = max(min(lon) - 5e-4, b.left), max(min(lat) - 5e-4, b.bottom), min(max(lon) + 5e-4, b.right), min(max(lat) + 5e-4, b.top)
+                if w >= e or s >= n:
+                    continue
+                q = from_bounds(w, s, e, n, r.transform)
+                c0, r0 = int(q.col_off), int(q.row_off)
+                win = Window(c0, r0, min(r.width - c0, int(q.width) + 2), min(r.height - r0, int(q.height) + 2))
+                z, tf = r.read(1, window=win).astype(float), r.window_transform(win)
+                rr, cc = np.mgrid[:z.shape[0], :z.shape[1]]
+                px, py = toutm.transform((tf.c + (cc + 0.5) * tf.a).ravel(), (tf.f + (rr + 0.5) * tf.e).ravel())
+                pts.append(np.column_stack([px, py, z.ravel()]))
+            if not pts:
+                continue
+            p = np.vstack(pts)
+            d = np.hypot(p[:, 0] - c.x, p[:, 1] - c.y)
+            near = d <= GLO30_GROUND_R
+            if not near.any():
+                continue
+            inside = shapely.contains_xy(shapely.buffer(g, GLO30_PAD), p[:, 0], p[:, 1])
+            if inside.any():
+                top = p[inside, 2].max()
+            else:
+                k = np.argsort(d)[:4]
+                top = np.average(p[k, 2], weights=1 / np.maximum(d[k], 1))
+            out[i] = top - np.percentile(p[near, 2], GLO30_GROUND_P)
+    finally:
+        for r in srcs:
+            r.close()
+    return out
+
+
+def fill_blank(utm, area, dataset, est, h, dem_files, epsg=EPSG):
+    """Hình không có số và Google có đọc nhưng < MIN_EST_HEIGHT: lọc rồi mới điền. Trả (gone, glo30, default, h_glo30):
+    ba mặt nạ rời nhau + số GLO-30. Hình Google không đọc (est NaN) thì giữ trống như cũ."""
+    blank = ~np.isfinite(h) & (est < MIN_EST_HEIGHT)
+    gone = blank & np.array([str(d or "").startswith(GONE_DATASET) for d in dataset], bool)
+    big = np.where(blank & ~gone & (area >= GLO30_MIN_AREA))[0]
+    hg = np.full(len(area), np.nan)
+    if len(big):
+        hg[big] = glo30_heights(utm[big], dem_files, epsg)
+    glo = np.isfinite(hg) & (hg >= MIN_EST_HEIGHT)      # DSM không nhô khỏi mặt đất: coi như không có số, dùng số mặc định
+    return gone, glo, blank & ~gone & ~glo, hg
 
 
 def buildings(scope, con, rep):
@@ -79,11 +143,14 @@ def buildings(scope, con, rep):
     fl = use_fl[sel]
     ar = area[sel]
     conf = np.where(np.isfinite(h_src[sel]), "A", np.where(fl | ((src == "google-open-buildings-25d") & (ar >= MIN_AREA_B)), "B", "C"))
+    gone, glo, dflt, hg = fill_blank(utm[sel], ar, tb["ds"].take(pa.array(sel)).to_pylist(), est[sel], h, sorted((DATA / "work" / "src").glob("dem_*.tif")))
+    h = np.where(glo, hg, np.where(dflt, DEFAULT_H, h))
+    src = np.where(glo, "copernicus-dem-glo30", src)
     hr = np.where(np.isfinite(h), np.round(h, 1), np.nan)
     tier = np.digitize(hr, TIER) + 1
     tier = np.where(np.isfinite(hr), tier, 0)
-    flag = np.where((conf == "A") & (hr < SUSPECT_A), "A-below-2.5m", None)
-    method = np.where(fl, FLOOR_METHOD, np.where(src == "overture-buildings", "source", np.where(src == "google-open-buildings-25d", "gob-2.5d-p90", None)))
+    flag = np.where((conf == "A") & (hr < SUSPECT_A), "A-below-2.5m", np.where(gone, GONE_FLAG, None))
+    method = np.where(glo, GLO30_METHOD, np.where(dflt, DEFAULT_METHOD, np.where(fl, FLOOR_METHOD, np.where(src == "overture-buildings", "source", np.where(src == "google-open-buildings-25d", "gob-2.5d-p90", None)))))
 
     pick = lambda c: tb[c].take(pa.array(sel))
     out = pa.table(dict(
@@ -104,7 +171,8 @@ def buildings(scope, con, rep):
                             valid=int(n0 - drop_under - drop_small), duplicates_dropped=dup, kept=len(sel),
                             with_height=int(np.isfinite(hr).sum()), by_confidence=cc,
                             by_tier={str(k): int((tier == k).sum()) for k in range(1, 6)} | {"none": int((tier == 0).sum())},
-                            suspect_A=int((flag != None).sum()),  # noqa: E711
+                            suspect_A=int((flag == "A-below-2.5m").sum()),
+                            blank=dict(maybe_gone=int(gone.sum()), glo30=int(glo.sum()), default_5m=int(dflt.sum()), no_number=int((~np.isfinite(hr) & ~gone).sum())),
                             from_num_floors=int(fl.sum()),
                             num_floors_present=int(pa.compute.sum(pa.compute.is_valid(out["num_floors"])).as_py()),
                             by_footprint_dataset=dict(con.execute(
@@ -165,9 +233,11 @@ def main(scope):
     (work(scope) / "m3" / "check.json").write_text(json.dumps(rep, indent=1, ensure_ascii=False), encoding="utf-8")
     bb = rep["buildings"]
     print(msg(f"M3 {scope}: nhà {bb['kept']} (bỏ trùng {bb['duplicates_dropped']}, nhỏ {bb['dropped_small']}, ngầm {bb['dropped_underground']},"
-              f" sửa hình {bb['invalid_fixed']}) · tin {bb['by_confidence']} · có h {bb['with_height']}",
+              f" sửa hình {bb['invalid_fixed']}) · tin {bb['by_confidence']} · có h {bb['with_height']}"
+              f" (tự điền {bb['blank']['default_5m']} nhà 5 m, {bb['blank']['glo30']} nhà GLO-30) · có thể đã mất {bb['blank']['maybe_gone']}",
               f"M3 {scope}: buildings {bb['kept']} (dropped duplicate {bb['duplicates_dropped']}, small {bb['dropped_small']}, underground {bb['dropped_underground']},"
-              f" repaired shapes {bb['invalid_fixed']}) · confidence {bb['by_confidence']} · with height {bb['with_height']}")
+              f" repaired shapes {bb['invalid_fixed']}) · confidence {bb['by_confidence']} · with height {bb['with_height']}"
+              f" (filled in: {bb['blank']['default_5m']} at 5 m, {bb['blank']['glo30']} from GLO-30) · may be gone {bb['blank']['maybe_gone']}")
           + f" · {rep['s']}s")
 
 
