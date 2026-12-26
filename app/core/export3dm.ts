@@ -62,7 +62,7 @@ export function export3dm(site: any, opts: Export3dmOptions): Uint8Array {
   const gid = guid(site.id);
   const doc = new rh.File3dm();
   doc.applicationName = "I&M Site";
-  doc.applicationUrl = "https://iandmsite.app";
+  doc.applicationUrl = "https://github.com/iandmlab/iandmsite";
   doc.applicationDetails = `site-context ${site.schema_version} · ${site.region_pack.id} ${site.region_pack.version}`;
 
   // units + tolerance + Earth anchor (model origin = site centre)
@@ -202,7 +202,9 @@ export function export3dm(site: any, opts: Export3dmOptions): Uint8Array {
       `${st.boundary_m2 ? `boundary ${Math.round(st.boundary_m2)} m² · FAR ${st.far!.toFixed(2)} · coverage ${(st.coverage! * 100).toFixed(1)} % · ` : ""}tallest ${st.max_h.toFixed(1)} m · ${P.hidden.length} existing buildings hidden (layer '${Lx.hidden.path}', off)`);
   }
   put("iandmsite.counts", ["1", "2", "3", "4", "5", "none"].map((k) => `${k === "none" ? "none" : "tier" + k} ${sm.by_tier[k]}`).join(" · "));
-  return doc.toByteArray();
+  const write = new rh.File3dmWriteOptions();
+  write.version = 7;            // Rhino 7 cannot read a version 8 file; Rhino 8 reads both
+  return doc.toByteArrayOptions(write);
 }
 
 /** Closed or open polyline curve on z = 0 (shifted by -o: profile-plane coordinates for an extrusion). */

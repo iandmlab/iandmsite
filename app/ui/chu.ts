@@ -146,8 +146,8 @@ Object.assign(MSG, {
 } satisfies Record<string, [string, string]>);
 /** Self-build guide (docs/, VI + EN). */
 export const GUIDE_URL = {
-  vi: "https://github.com/vd-oncloud/iandmsite/blob/main/docs/tu-dung-vung.md",
-  en: "https://github.com/vd-oncloud/iandmsite/blob/main/docs/build-your-area.md",
+  vi: "https://github.com/iandmlab/iandmsite/blob/main/docs/tu-dung-vung.md",
+  en: "https://github.com/iandmlab/iandmsite/blob/main/docs/build-your-area.md",
 };
 
 // Proposal

@@ -16,7 +16,7 @@ Làm tại I&M lab.
 ## Chạy nhanh (nếu bạn đã quen Git và Node)
 
 ```
-git clone https://github.com/vd-oncloud/iandmsite.git
+git clone https://github.com/iandmlab/iandmsite.git
 cd iandmsite
 npm install
 npm run dev          # → mở http://localhost:5178
@@ -35,7 +35,7 @@ node -v
 Phải ra phiên bản **v22.18 trở lên** (v24, v26… đều được). Báo *not recognized* thì đóng cửa sổ lệnh, mở cái mới rồi thử lại.
 
 **2. Lấy mã nguồn**, một trong hai cách:
-- có Git: `git clone https://github.com/vd-oncloud/iandmsite.git`
+- có Git: `git clone https://github.com/iandmlab/iandmsite.git`
 - không có Git: trên trang GitHub bấm **Code → Download ZIP**. Trên Windows, chuột phải file ZIP → **Extract All…** (mở ZIP mà không giải nén thì không chạy được). Thư mục tên `iandmsite-main`; nếu bên trong lại có một `iandmsite-main` nữa thì dùng thư mục bên trong: thư mục đúng là thư mục có file `package.json`.
 
 **3. Mở cửa sổ lệnh trong thư mục đó.** Windows: mở thư mục bằng File Explorer, bấm vào thanh địa chỉ, gõ `cmd`, Enter · macOS: gõ `cd ` trong Terminal, kéo thư mục thả vào cửa sổ, Enter.
@@ -46,7 +46,7 @@ Phải ra phiên bản **v22.18 trở lên** (v24, v26… đều được). Báo
 npm install
 ```
 
-Kết thúc bằng dòng kiểu `added 145 packages`. Không có dòng `ERR!` màu đỏ là được. Dòng nhắc "new version of npm" bỏ qua được.
+Kết thúc bằng dòng kiểu `added 146 packages` (số có thể lệch chút). Không có dòng `ERR!` màu đỏ là được. Dòng báo kiểu `1 low severity vulnerability` cũng không sao: ngày 26.12.2026 đó là `hono`, thư viện cài kèm SDK của MCP server, ở phần dành cho máy chủ AWS mà app không dùng. Đừng chạy `npm audit fix --force`. Dòng nhắc "new version of npm" bỏ qua được.
 
 **5. Chạy app:**
 
@@ -135,7 +135,7 @@ Repo có một **MCP server** nhỏ (`mcp/server.ts`). MCP là chuẩn mở đ�
 | | Không có AI | Có AI |
 |---|---|---|
 | Cách làm | bấm trong app trên trình duyệt | nhờ bằng lời, vd *"Cho mình tấm Chiều cao và Giờ nắng 400 m quanh đường Pasteur, thử thêm khối 20 × 30 m cao 12 tầng, xuất .3dm"* |
-| Tấm và .3dm | tải từ app | cùng file, **giống từng byte** với app (cùng bộ lõi) |
+| Tấm và .3dm | tải từ app | cùng bộ file từ cùng bộ lõi: tấm **giống từng byte** với app; .3dm cùng nội dung nhưng khác byte (mã định danh đối tượng sinh ngẫu nhiên) |
 | Con số | đọc trên tấm / bảng số | AI trích số kèm nguồn + mức tin; AI không tự vẽ tấm, không bịa dữ liệu |
 | Cần có | Node.js | Node.js + một app AI chạy được **MCP server trên máy** (bên dưới) |
 | File nằm ở | thư mục Tải xuống của trình duyệt | `out/mcp/` trong thư mục repo |
@@ -208,7 +208,7 @@ Giới hạn cứng: pipeline, bộ cắt và app từ chối mọi vùng **phí
 |---|---|
 | `schema/` | JSON Schema cho Gói vùng · Bối cảnh khu đất · Đề xuất, bộ kiểm có luật ngữ nghĩa, mẫu ([docs/schemas.md](docs/schemas.md)) |
 | `pipeline/` | pipeline Python M1–M4, bộ cắt gói mẫu, bộ cắt khu đất (bản Python đối chiếu) |
-| `app/core/` | lõi dùng chung: `renderTile(site, options) → SVG`, `export3dm(site) → .3dm`; không I/O, cùng đầu vào → cùng byte |
+| `app/core/` | lõi dùng chung: `renderTile(site, options) → SVG`, `export3dm(site) → .3dm`; không I/O, cùng đầu vào → SVG cùng byte, .3dm cùng nội dung |
 | `app/cut/` | cắt khu đất tròn hoặc vuông từ gói (TypeScript, GEOS qua WebAssembly); `pick.ts`: mã khu, tìm tên, điểm trong ranh gói |
 | `app/` | web app (Vite + MapLibre GL + PMTiles) |
 | `mcp/` | MCP server |
@@ -236,4 +236,4 @@ Bản đồ nền của web app là OpenFreeMap (© OpenMapTiles, dữ liệu ©
 
 ## Liên hệ
 
-Câu hỏi, báo lỗi: [GitHub Issues](https://github.com/vd-oncloud/iandmsite/issues) (tiếng Việt hoặc tiếng Anh).
+Câu hỏi, báo lỗi: [GitHub Issues](https://github.com/iandmlab/iandmsite/issues) (tiếng Việt hoặc tiếng Anh).

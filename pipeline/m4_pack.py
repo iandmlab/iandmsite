@@ -183,7 +183,8 @@ def main(scope, quarter):
                built_at=date.today().isoformat(), pipeline=dict(version=PIPELINE_VERSION, **({"commit": commit} if commit else {})),
                extent=dict(bbox_wgs84=[round(w_, 5), round(s_, 5), round(e_, 5), round(n_, 5)], epsg=EPSG,
                            **coverage(geom, EPSG, len(props.get("wards") or {}))),
-               sources=[s for s in SOURCES if s["id"] in used],
+               sources=[dict(s, release=fetch["release"]) if s["id"].startswith("overture-") else s
+                        for s in SOURCES if s["id"] in used],
                layers=[lay("buildings", [f("buildings.parquet", "geoparquet"), pm], counts["buildings"]),
                        lay("roads", [f("roads.parquet", "geoparquet"), pm], counts["roads"]),
                        lay("green", [f("green.parquet", "geoparquet"), pm], counts["green"]),

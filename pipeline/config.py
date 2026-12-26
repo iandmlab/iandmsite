@@ -2,7 +2,7 @@
 
 Không chứa đường dẫn máy khác ngoài DATA (gitignored) — gói vùng và dữ liệu trung gian không vào git.
 """
-import json, os
+import json, os, re, urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent          # gốc repo iandmsite
@@ -10,9 +10,40 @@ DATA = ROOT / "data"                                    # gitignored: work/ (tru
 SCHEMA_VERSION = "1.0.0"
 PIPELINE_VERSION = "b3-m1m4"
 
-# ---- nguồn, phiên bản phát hành CỐ ĐỊNH (M1 ghi lại; đổi bản = gói mới) ----
-OVERTURE_RELEASE = "2026-11-18.0"
+# ---- nguồn, phiên bản phát hành (M1 ghi lại; đổi bản = gói mới) ----
+# Overture keeps each release for about 60 days (https://docs.overturemaps.org/release-calendar/), so a fixed release
+# stops working. The pipeline reads the tested one while it is published, then the newest one. An area that is half
+# built stays on its release. IANDM_OVERTURE_RELEASE picks another release for a new area.
+OVERTURE_TESTED = "2026-11-18.0"
+OVERTURE_LIST = "https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/?list-type=2&prefix=release/&delimiter=/"
+OVERTURE_RELEASE = os.environ.get("IANDM_OVERTURE_RELEASE") or OVERTURE_TESTED
 OVERTURE = f"s3://overturemaps-us-west-2/release/{OVERTURE_RELEASE}"
+
+
+def overture_live():
+    """Releases on Overture's public storage, oldest first; [] when the list cannot be read (offline)."""
+    try:
+        with urllib.request.urlopen(OVERTURE_LIST, timeout=30) as r:
+            body = r.read().decode("utf-8")
+    except OSError:
+        return []
+    return sorted(re.findall(r"<Prefix>release/(\d{4}-\d{2}-\d{2}\.\d+)/</Prefix>", body))
+
+
+def use_overture(recorded=None, needed=True):
+    """Choose the release and set OVERTURE / OVERTURE_RELEASE. recorded: the release an area already started with;
+    needed: something still has to be downloaded from it."""
+    global OVERTURE_RELEASE, OVERTURE
+    rel = recorded or os.environ.get("IANDM_OVERTURE_RELEASE") or OVERTURE_TESTED
+    live = overture_live() if needed else []
+    if live and rel not in live:
+        if recorded:
+            raise SystemExit(f"Vùng này đang dựng dở bằng Overture {rel}, bản đó đã bị gỡ (Overture chỉ giữ khoảng 60 ngày). "
+                             "Xoá thư mục data/work/<vùng> của nó rồi chạy lại đúng lệnh cũ.")
+        print(f"Overture {rel} không còn phát hành (chỉ giữ khoảng 60 ngày): dùng bản mới nhất {live[-1]}.", flush=True)
+        rel = live[-1]
+    OVERTURE_RELEASE, OVERTURE = rel, f"s3://overturemaps-us-west-2/release/{rel}"
+    return rel
 GOB_EPOCH = "2023_06_30"                                # Google Open Buildings 2.5D Temporal — năm mới nhất có
 GCS = "https://storage.googleapis.com/open-buildings-temporal-data"
 GOB_BAND_HEIGHT = 2                                     # band 1 presence · 2 height (m) · 3 fractional count

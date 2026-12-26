@@ -71,6 +71,7 @@ An interrupted run continues where it stopped: run the same command again. A pac
 
 ## Limits of the sources
 
+- **Overture releases disappear after about 60 days.** The pipeline reads the release it was tested with while it is published, then the newest one, and says so; the pack's `manifest.json` states the release used. An area left half built for that long asks you to delete its `data/work/` folder and run again.
 - **Coverage is uneven.** Footprints come from OpenStreetMap, Google and Microsoft through Overture. Big cities are well covered; small towns and rural areas have fewer footprints and very few measured heights, so more buildings carry confidence B (estimated) or C.
 - **Heights estimated from Google Open Buildings 2.5D stop at 2023.** Newer buildings have no estimate.
 - **Tree canopy** (Meta & WRI, 1 m) comes from imagery of 2016 onwards; **terrain** is Copernicus GLO-30, a 30 m surface model that includes buildings and trees (ground level is estimated).

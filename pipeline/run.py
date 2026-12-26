@@ -16,7 +16,8 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE))
-from config import DATA, EAST_LIMIT_LON, EAST_LIMIT_MSG, FETCH_CELL, OVERTURE, OVERTURE_RELEASE, utm_epsg  # noqa: E402
+import config  # noqa: E402
+from config import DATA, EAST_LIMIT_LON, EAST_LIMIT_MSG, FETCH_CELL, utm_epsg  # noqa: E402
 
 STEPS = ("m1_fetch", "m2_merge", "m3_check", "m3b_layers", "m4_pack")
 ID_ALIAS = {"VN-SG": "vn-hcm"}           # gói TP.HCM có sẵn mang id vn-hcm (mã ISO là VN-SG)
@@ -36,13 +37,13 @@ def short(name):
 
 def regions():
     """34 tỉnh (Overture divisions, đất liền): tên, tên EN, mã, bbox, điểm trung tâm (thủ phủ nếu có). Cache data/work/src/."""
-    f = DATA / "work" / "src" / f"vn_regions_{OVERTURE_RELEASE}.json"
+    f = DATA / "work" / "src" / f"vn_regions_{config.OVERTURE_RELEASE}.json"
     if f.exists():
         return json.loads(f.read_text(encoding="utf-8"))
     from config import duck
     con = duck()
     print("Tra danh sách tỉnh (Overture divisions, ~30 s, một lần)…", flush=True)
-    src = f"read_parquet('{OVERTURE}/theme=divisions/type={{}}/*', hive_partitioning=1)"
+    src = f"read_parquet('{config.OVERTURE}/theme=divisions/type={{}}/*', hive_partitioning=1)"
     areas = con.execute(f"""SELECT region, any_value(names.primary), any_value(names.common['en']),
         min(bbox.xmin), min(bbox.ymin), max(bbox.xmax), max(bbox.ymax) FROM {src.format('division_area')}
         WHERE country = 'VN' AND subtype = 'region' AND class = 'land' GROUP BY region""").fetchall()
@@ -71,7 +72,7 @@ def find_name(q, regs):
     hit = [r for r in regs if fold(short(r["name"])) == k] or [r for r in regs if k and k in fold(r["name"]) + " " + fold(r["en"])]
     if len(hit) != 1:
         names = ", ".join(short(r["name"]) for r in regs)
-        raise SystemExit(f"{'Không thấy' if not hit else 'Nhiều tỉnh khớp'} \"{q}\". Các tỉnh (Overture {OVERTURE_RELEASE}): {names}")
+        raise SystemExit(f"{'Không thấy' if not hit else 'Nhiều tỉnh khớp'} \"{q}\". Các tỉnh (Overture {config.OVERTURE_RELEASE}): {names}")
     return hit[0]
 
 
@@ -81,7 +82,7 @@ def find_point(lon, lat, regs):
     if not cand:
         raise SystemExit(f"Điểm {lon}, {lat} nằm ngoài mọi tỉnh Việt Nam (Overture divisions)")
     codes = ",".join(f"'{r['code']}'" for r in cand)
-    hit = duck().execute(f"""SELECT region FROM read_parquet('{OVERTURE}/theme=divisions/type=division_area/*', hive_partitioning=1)
+    hit = duck().execute(f"""SELECT region FROM read_parquet('{config.OVERTURE}/theme=divisions/type=division_area/*', hive_partitioning=1)
         WHERE country = 'VN' AND subtype = 'region' AND class = 'land' AND region IN ({codes})
           AND ST_Contains(geometry, ST_Point({lon}, {lat})) LIMIT 1""").fetchall()
     if not hit:
@@ -91,6 +92,7 @@ def find_point(lon, lat, regs):
 
 def make_scope(a):
     """--tinh / --tam → data/work/<scope>/scope.json (spec đọc lại ở config.region_spec)."""
+    config.use_overture()                          # province list and province of a point
     regs = regions()
     o = float(a[a.index("--o") + 1]) if "--o" in a else (FETCH_CELL if "--tam" in a else None)
     if "--tam" in a:

@@ -20,8 +20,8 @@ from shapely.geometry import box, mapping, shape
 sys.path.insert(0, str(Path(__file__).parent))
 from config import (DATA, FETCH_CELL, PLACE_MIN_CONF, USE_GROUPS, USE_FROM_SUBTYPE, USE_FROM_CLASS, USE_FROM_PLACE,  # noqa: E402
                     FAC_FROM_LANDUSE, FAC_FROM_PLACE, FAC_PLACE_MIN_CONF,
-                    USE_SNAP_M, EPSG, TREE_MIN_H, TREE_BANDS, TREE_MIN_PATCH, TREE_SIMPLIFY, DEM_MIN_WIN, CHM_ZOOM, duck)
-from m1_fetch import work, region, quadkey  # noqa: E402
+                    USE_SNAP_M, EPSG, TREE_MIN_H, TREE_BANDS, TREE_MIN_PATCH, TREE_SIMPLIFY, DEM_MIN_WIN, duck)
+from m1_fetch import work, region, canopy_tiles, dem_tiles  # noqa: E402
 
 SRC = DATA / "work" / "src"
 
@@ -180,15 +180,31 @@ def trees(con, scope, geom_region, rep):
             if c.area > 0:   # ô chỉ chạm mép vùng (vd vùng là đúng một ô) cho giao là đường thẳng → không có điểm ảnh
                 cells.append((f"{i}_{j}", c))
     rows, px_tree, px_masked, px_all = [], 0, 0, 0
-    for cid, cg in cells:
+    parts = []   # a cell can cross the edge of a canopy raster (0.703 deg wide): read every raster it touches
+    for cid, c in cells:
+        x0, y0, x1, y1 = c.bounds
+        covered, used = 0.0, []
+        for q in canopy_tiles(c.bounds):
+            with rasterio.open(SRC / f"chm_{q}.tif") as r:
+                lo, hi = to4326.transform(r.bounds.left, r.bounds.bottom), to4326.transform(r.bounds.right, r.bounds.top)
+            p = c.intersection(box(*lo, *hi))
+            if p.area > 0:
+                parts.append((cid, q, p))
+                covered += p.area
+            used.append(f"chm_{q}.tif")
+        if covered < c.area * (1 - 1e-6):   # never drop trees in silence
+            raise SystemExit(f"M3b trees {cid}: ảnh tán cây chỉ phủ {covered / c.area:.0%} ô này. "
+                             f"Xoá {', '.join(used)} trong {SRC} rồi chạy lại đúng lệnh cũ.")
+    for cid, q, cg in parts:
         x0, y0, x1, y1 = cg.bounds
-        q = quadkey((x0 + x1) / 2, (y0 + y1) / 2, CHM_ZOOM)
         with rasterio.open(SRC / f"chm_{q}.tif") as r:
             bx0, by0 = to3857.transform(x0, y0); bx1, by1 = to3857.transform(x1, y1)
             win = from_bounds(bx0, by0, bx1, by1, r.transform).round_offsets().round_lengths()
             a = r.read(1, window=win)
             tf = r.window_transform(win)
-        inside = features.rasterize([(shapely.transform(cg, lambda xy: np.column_stack(to3857.transform(xy[:, 0], xy[:, 1]))), 1)],
+        if a.size == 0:   # sliver from floating-point noise on the edge of a --o square: no pixel
+            continue
+        inside =features.rasterize([(shapely.transform(cg, lambda xy: np.column_stack(to3857.transform(xy[:, 0], xy[:, 1]))), 1)],
                                     out_shape=a.shape, transform=tf, dtype="uint8")
         bl = con.execute(f"""SELECT geom FROM '{b}' WHERE cx BETWEEN {x0 - 0.002} AND {x1 + 0.002} AND cy BETWEEN {y0 - 0.002} AND {y1 + 0.002}""").fetchall()
         bg = shapely.transform(shapely.from_wkb([bytes(x[0]) for x in bl]), lambda xy: np.column_stack(to3857.transform(xy[:, 0], xy[:, 1])))
@@ -214,7 +230,7 @@ def trees(con, scope, geom_region, rep):
                     continue
             ww, ss, ee, nn = gw.bounds
             rows.append([None, v, shapely.to_wkb(gw), (ww + ee) / 2, (ss + nn) / 2, cid])
-        print(f"M3b trees {cid}: {a.shape} px · cây {int(tree.sum())} px · {len(polys)} mảng", flush=True)
+        print(f"M3b trees {cid} (raster {q}): {a.shape} px · cây {int(tree.sum())} px · {len(polys)} mảng", flush=True)
     rows.sort(key=lambda r: (r[5], round(r[4], 6), round(r[3], 6), r[1]))
     for k, r in enumerate(rows, 1):
         r[0] = f"t{k:07d}"
@@ -249,8 +265,7 @@ def terrain(con, scope, geom_region, rep):
     w, s, e, n = geom_region.bounds
     pad = 0.02                                       # khu đất ở rìa vùng vẫn có lưới đủ R 800 m + đệm
     w, s, e, n = w - pad, s - pad, e + pad, n + pad
-    tiles = sorted({f"N{math.floor(y):02d}_00_E{math.floor(x):03d}_00" for x in (w, e) for y in (s, n)})
-    tiles = [t for t in tiles if (SRC / f"dem_{t}.tif").exists()]       # ô toàn biển: Copernicus không có (M1 bỏ qua)
+    tiles = [t for t in dem_tiles(geom_region.bounds, pad) if (SRC / f"dem_{t}.tif").exists()]       # ô toàn biển: Copernicus không có (M1 bỏ qua)
     if not tiles:
         raise SystemExit("M3b terrain: không có ô DEM nào cho vùng (M1 chưa tải?)")
     if len(tiles) == 1:

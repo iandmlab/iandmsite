@@ -14,12 +14,14 @@ The **code** in this repository is MIT ([LICENSE](LICENSE)). The **data** is not
 
 | Layer in the pack | Source | Licence | Attribution to keep |
 |---|---|---|---|
-| buildings, roads, green, water, facilities, province boundaries (`pipeline/run.py --tinh` / `--tam`) | Overture Maps — buildings, transportation, base, divisions (release 2026-11-18.0) | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) | © OpenStreetMap contributors (ODbL 1.0) · © Overture Maps Foundation |
+| buildings, roads, green, water, facilities, province boundaries (`pipeline/run.py --tinh` / `--tam`) | Overture Maps — buildings, transportation, base, divisions (release 2026-11-18.0; once Overture has removed it, the newest one: the pack's `manifest.json` states which) | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) | © OpenStreetMap contributors (ODbL 1.0) · © Overture Maps Foundation |
 | landmarks, building use | Overture Maps — places | [CDLA Permissive 2.0](https://cdla.dev/permissive-2-0/) | © Overture Maps Foundation |
 | building heights | Google Open Buildings 2.5D Temporal (2023) | CC BY 4.0 (Google also offers it under ODbL) | Google Open Buildings 2.5D |
 | trees | High Resolution Canopy Height Maps, 1 m (Meta & WRI, v6 2024) | CC BY 4.0 | Meta & World Resources Institute, Canopy Height 1 m · source imagery © 2016 Maxar |
 | terrain | Copernicus DEM GLO-30 | Copernicus DEM licence | © DLR e.V. 2010–2014, © Airbus Defence and Space GmbH 2014–2018, provided under COPERNICUS by the EU and ESA |
 | wind | ERA5 reanalysis via Open-Meteo (2016–2025) | CC BY 4.0 | Copernicus ERA5 via Open-Meteo.com |
+
+**Terrain (Copernicus DEM licence, article 6 (c)):** "The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30."
 
 Building footprints reach Overture from OpenStreetMap, Google Open Buildings and Microsoft ML Building Footprints. In the sample pack: Google 14,270 · OpenStreetMap 4,070 · Microsoft 1,504 (column `footprint_dataset`). Overture redistributes all of them under ODbL.
 
