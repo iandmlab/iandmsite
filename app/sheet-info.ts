@@ -2,7 +2,7 @@
 // Numbers come from the same Shared core helpers the tile draws with (framed, unionAreaInDisc, lengthInDisc, wind roses),
 // so the panel and the tile never disagree (A3). UI only — nothing here changes a tile.
 import { context } from "./core/chrome.ts";
-import { framed, lengthInDisc, unionAreaInDisc } from "./core/parts.ts";
+import { framed, isFilled, lengthInDisc, unionAreaInDisc } from "./core/parts.ts";
 import { int, pct, n, touchesDisc } from "./core/svg.ts";
 import { STYLES, type TileId, type Params } from "./core/index.ts";
 import { RISE_DEFAULT } from "./core/tiles/rise.ts";
@@ -78,7 +78,7 @@ export function tileNumbers(site: any, tile: TileId, p: Params, lang: Lang = "vi
   const R = c.f, disc = frameArea(c.f);
   const inb = framed(c);
   const hasH = inb.filter((b: any) => b.height_m != null);
-  const maxH = hasH.reduce((a: number, b: any) => Math.max(a, b.height_m), 0);
+  const maxH = hasH.reduce((a: number, b: any) => (isFilled(b) ? a : Math.max(a, b.height_m)), 0); // filled-in heights never make the tallest
   const C = inb.filter((b: any) => b.confidence === "C").length;
   switch (tile) {
     case "buildings": {
@@ -183,7 +183,7 @@ export function siteFacts(site: any, lang: Lang = "vi"): Num[] {
   const R = c.f, disc = frameArea(c.f);
   const inb = framed(c);
   const built = unionAreaInDisc(inb.map((b: any) => b.footprint), R);
-  const maxH = inb.reduce((a: number, b: any) => (b.height_m != null ? Math.max(a, b.height_m) : a), 0);
+  const maxH = inb.reduce((a: number, b: any) => (b.height_m != null && !isFilled(b) ? Math.max(a, b.height_m) : a), 0);
   // green + water, as the Site overview tile and MCP describe_site count it (same number on the same screen)
   const g = [...site.green, ...site.water].filter((f: any) => touchesFrame(f.geometry, R));
   const ga = g.length ? unionAreaInDisc(g.map((f: any) => f.geometry), R) : 0;

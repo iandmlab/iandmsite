@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Buildings with no height in any source** (no height, no floor count, Google 2.5D sees nothing in 2023) are now sorted before anything is filled in: Microsoft-only footprints stay empty and read *may be gone*; footprints of 600 m² and up take a minimum height from Copernicus GLO-30; the rest take 5 m. Filled-in heights are confidence C, never count as the tallest, and every sheet that uses heights says how many there are. Applies to packs built from now on: rebuild an area to get it. The shipped Ben Thanh sample is unchanged.
+
 ## v0.2.2 — 2026-12-26
 
 Fixes for building data for your own area (`pipeline/`), a clearer guide for a first build, and small fixes in Proposed massing. The shipped Ben Thanh sample is unchanged.

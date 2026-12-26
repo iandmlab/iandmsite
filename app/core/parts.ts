@@ -4,7 +4,22 @@ import { MAP, MAP_BOTTOM, text, W, type Ctx } from "./chrome.ts";
 import { int, pathD, tag } from "./svg.ts";
 import { asFrame, frameDist, halfAt, lengthIn, zoneOf, type Fr } from "./frame.ts";
 
+import { DEFAULT_METHOD, GLO30_METHOD, GONE_FLAG, isFilled } from "../../schema/index.ts";
+import { T } from "./i18n.ts";
+
 type Pt = [number, number];
+export { isFilled };
+export const maybeGone = (b: any): boolean => b.flag === GONE_FLAG;
+/** Dashed outline of footprints that may be gone (no height, seen by Microsoft only). */
+export const goneStroke = (c: Ctx) => ({ stroke: c.s.color.text_muted, "stroke-width": 0.8, "stroke-dasharray": "2 1.6" });
+/** One line on heights the pipeline filled in and on footprints that may be gone; none (old packs: always) → no line. */
+export function fillNote(c: Ctx, inb: any[], withGone = true): string[] {
+  const w = T[c.lang].fill, k = (f: (b: any) => boolean) => inb.filter(f).length;
+  const d = k((b) => b.height_method === DEFAULT_METHOD), g = k((b) => b.height_method === GLO30_METHOD), m = withGone ? k(maybeGone) : 0;
+  const filled = [d && w.d.replace("{n}", int(d, c.lang)), g && w.g.replace("{n}", int(g, c.lang))].filter(Boolean).join(" · ");
+  const s = [filled && `${w.head}: ${filled}`, m && w.gone.replace("{n}", int(m, c.lang))].filter(Boolean).join(" · ");
+  return s ? [`${s}.`] : [];
+}
 export const byId = (a: any, b: any) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 
 /** Buildings in the frame, id order; registers their footprint (and optionally height) sources for the footer. */
@@ -63,8 +78,10 @@ export function heightConfidence(c: Ctx, label: string, withHeight: string): str
     by_confidence: Object.fromEntries(["A", "B", "C", "D"].map((k) => [k, inb.filter((b: any) => b.confidence === k).length])),
   } : c.site.summary, tot = sm.buildings_in_frame, lang = c.lang;
   const lv = (["A", "B", "C", "D"] as const).filter((k) => sm.by_confidence[k] > 0);
+  const filled = c.site.buildings.filter((b: any) => b.in_frame && isFilled(b)).length;
   return `${label}: ` + lv.map((k) => `${k} ${int(sm.by_confidence[k], lang)} (${pctOf(sm.by_confidence[k], tot, lang)})`).join(" · ") +
     ` · ${int(sm.buildings_with_height, lang)}/${int(tot, lang)} ${withHeight}` +
+    (filled ? ` (${int(filled, lang)} ${T[lang].fill.short})` : "") +
     (c.site.proposal ? ` · U ${int(c.site.proposal.stats.masses.length, lang)} ${lang === "vi" ? "khối đề xuất" : "proposed masses"}` : "");
 }
 const pctOf = (p: number, t: number, lang: "vi" | "en") => {

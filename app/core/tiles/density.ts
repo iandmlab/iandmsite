@@ -3,7 +3,7 @@
 // Answer: FAR of the whole frame (gross: all floor area / frame area) + site coverage (footprints / frame area).
 import { T } from "../i18n.ts";
 import { answer, footer, frameAndHeader, page, type Ctx } from "../chrome.ts";
-import { framed, heightConfidence, legend, unionAreaInDisc } from "../parts.ts";
+import { fillNote, framed, heightConfidence, legend, unionAreaInDisc } from "../parts.ts";
 import { int, pathD, pct, tag, touchesDisc } from "../svg.ts";
 import { blocks, BLOCK_MAX_LEVEL } from "../m7/blocks.ts";
 import { blockUse, markIslands } from "../m7/density.ts";
@@ -41,7 +41,7 @@ export function density(c: Ctx): string {
   o.push(answer(c, [{ v: dec(floor / disc, 2, lang), k: t.ans.far_gross, color: CLS(3) }, { v: pct(built, disc, lang), k: t.ans.cover_gross }]));
   const items: any[] = groups.map((list, k) => list.length ? { id: `far${k}`, fill: CLS(k), label: t.far_band[k],
     sub: `${int(list.length, lang)} ${t.far_blocks}`, n: list.length } : null).filter(Boolean);
-  o.push(legend(c, t["density.legend"], items, [t["density.note"].replace("{n}", int(noH, lang)), t["density.note2"].replace("{f}", int(floor, lang))]));
+  o.push(legend(c, t["density.legend"], items, [t["density.note"].replace("{n}", int(noH, lang)), t["density.note2"].replace("{f}", int(floor, lang)), ...fillNote(c, inb)]));
   o.push(footer(c, heightConfidence(c, t.confidence, t.with_height)));
   o.push("</svg>");
   return o.join("\n") + "\n";

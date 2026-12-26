@@ -70,7 +70,7 @@ A second cell close by is faster: the raster tiles (canopy height covers ≈ 78 
 |---|---|---|
 | M1 fetch | province boundary, then buildings, roads, green, water, places, land use for each 0.1° cell from Overture Maps; canopy-height and terrain rasters | `data/work/<scope>/m1`, `data/work/src` |
 | M2 merge | building heights estimated from Google Open Buildings 2.5D where Overture has none; road widths; wind roses (ERA5, 10 years) | `m2` |
-| M3 check | repairs and de-duplicates footprints, sets the confidence level of every height | `m3` |
+| M3 check | repairs and de-duplicates footprints, sets the confidence level of every height; buildings with no height in any source are flagged *may be gone* (Microsoft footprint, nothing seen by Google in 2023) or filled in at confidence C | `m3` |
 | M3b layers | building use, public facilities, trees, terrain | `m3` |
 | M4 pack | GeoParquet + map tiles + manifest, then the release gate (schema + checksums) | `data/packs/<id>/<version>` |
 
@@ -81,6 +81,7 @@ An interrupted run continues where it stopped: run the same command again. A pac
 - **Overture releases disappear after about 60 days.** The pipeline reads the release it was tested with while it is published, then the newest one, and says so; the pack's `manifest.json` states the release used. An area left half built for that long asks you to delete its `data/work/` folder and run again.
 - **Coverage is uneven.** Footprints come from OpenStreetMap, Google and Microsoft through Overture. Big cities are well covered; small towns and rural areas have fewer footprints and very few measured heights, so more buildings carry confidence B (estimated) or C.
 - **Heights estimated from Google Open Buildings 2.5D stop at 2023.** Newer buildings have no estimate.
+- **Filled-in heights are placeholders.** Where no source has a number, footprints of 600 m² and up take *at least* the Copernicus GLO-30 surface above the ground around them (on a steep slope this includes the slope), the rest take 5 m. Sun, shadow and density use them; every sheet says how many.
 - **Tree canopy** (Meta & WRI, 1 m) comes from imagery of 2016 onwards; **terrain** is Copernicus GLO-30, a 30 m surface model that includes buildings and trees (ground level is estimated).
 - **Wind** is ERA5 on a 0.25° grid (≈ 28 km): one rose stands for a whole district.
 - **Landmarks** in the search box are hand-picked for Ho Chi Minh City only; elsewhere search finds road names.

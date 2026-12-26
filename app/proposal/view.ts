@@ -6,6 +6,7 @@ import proj4 from "proj4";
 import { renderTile, applyProposal, proposalStats, sunAt, shadowDiff, sunAround, TILE_INFO, type TileId, type Params } from "../core/index.ts";
 import { T as TXT } from "../core/i18n.ts";
 import { tileNumbers, question } from "../sheet-info.ts";
+import { isFilled } from "../core/parts.ts";
 import { pw, pf } from "../ui/chu.ts";
 import { Editor, newProposal, type Tool } from "./editor.ts";
 import type { Scene3D } from "./scene3d.ts";
@@ -506,7 +507,7 @@ export class ProposalView {
   private colSo() {
     const r = this.res!, d = this.diff, st = r.stats, dl = DATES.find((x) => x[0] === this.date)![1], hh = `${String(this.hour).padStart(2, "0")}:00`;
     const hid = r.applied.proposal.hidden_buildings ?? [];
-    const oldMax = hid.reduce((a: number, b: any) => Math.max(a, b.height_m ?? 0), 0);
+    const oldMax = hid.reduce((a: number, b: any) => Math.max(a, isFilled(b) ? 0 : b.height_m ?? 0), 0);
     const up = sunAt(this.h.site, this.date, this.hour * 60).alt > 0;
     return `<div class="lab">${this.w("s_so")}</div><h2>${this.w("so_t")}</h2><p class="q">${this.f("so_q", { d: dl, h: hh })}</p>
       <div class="big2"><div class="add"><b>${!up ? "—" : d ? "+" + this.n0(d.added_m2) : "…"}</b><small>${this.w("so_add")} ${this.f("so_at", { h: hh })}</small></div><div class="lost"><b>${!up ? "—" : d ? "−" + this.n0(d.lost_m2) : "…"}</b><small>${this.w("so_lost")} (${this.f("so_hid", { n: hid.length })})</small></div></div>

@@ -5,7 +5,7 @@
 // floors (units), or a number 1…n on the map with the values in the legend (labels: "numbered").
 import { T } from "../i18n.ts";
 import { answer, FLOOR_M, footer, frameAndHeader, page, zoneMark, type Ctx } from "../chrome.ts";
-import { bgroup, bpath, centroid, framed, heightConfidence, legend, mainZone, polyArea, spread } from "../parts.ts";
+import { bgroup, bpath, centroid, fillNote, framed, heightConfidence, legend, mainZone, polyArea, spread } from "../parts.ts";
 import { int, n, pct, tag } from "../svg.ts";
 
 export const RISE_DEFAULT = { highrise: 28, lowrise: 14 } as const; // ≥ 28 m ≈ 9+ floors · < 14 m ≈ 1–4 floors
@@ -68,6 +68,7 @@ function rise(c: Ctx, id: "highrise" | "lowrise"): string {
     const list = lab.map((p, i) => `${i + 1} · ${fmt(p.it.height_m)}`);
     notes.unshift(list.slice(0, 6).join("   "), ...(list.length > 6 ? [list.slice(6).join("   ")] : []));
   }
+  if (notes.length < 3) notes.push(...fillNote(c, inb)); // three lines fit above the footer (which also counts them)
   o.push(legend(c, t[`${id}.legend`], items, notes));
   o.push(footer(c, heightConfidence(c, t.confidence, t.with_height)));
   o.push("</svg>");

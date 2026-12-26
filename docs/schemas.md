@@ -30,7 +30,15 @@ Mọi thứ biết về một khu đất, cắt từ Region pack quanh một tâ
 | `landmarks[]` | địa danh **lab chọn tay** (không lấy thẳng POI), tên VI/EN, vị trí, mức tin |
 | `summary` | số in trên tấm (nhà trong khung, có chiều cao, theo mức tin, theo bậc, đường có tên); máy kiểm khớp danh sách (điểm kiểm A3) |
 
-Luật mức tin nhà, máy kiểm: **A** chiều cao có số trong nguồn (`height_method = source`) · **B** ước (Google 2.5D) và nhà ≥ 30 m² · **C** nhà < 30 m² hoặc không có số · **D** công cụ ước, phải ghi cách ước. **U** không có ở nhà hiện trạng.
+Luật mức tin nhà, máy kiểm: **A** chiều cao có số trong nguồn (`height_method = source`) · **B** ước (Google 2.5D) và nhà ≥ 30 m² · **C** nhà < 30 m², không có số, hoặc số tự điền · **D** công cụ ước, phải ghi cách ước. **U** không có ở nhà hiện trạng.
+
+Nhà không có số nào (không `height`, không `num_floors`, Google 2.5D năm 2023 đọc dưới 2 m) được lọc rồi mới điền, theo thứ tự (`pipeline/m3_check.py`, `fill_blank`):
+
+1. footprint chỉ có ở Microsoft: để trống, `flag = maybe-gone` (có thể đã mất);
+2. từ 600 m²: `height_method = glo30-dsm-minus-ground`, mặt cao nhất của Copernicus GLO-30 trong hình (nới 10 m) trừ mặt đất quanh đó 150 m, đọc là "ít nhất"; ra dưới 2 m thì theo mục 3;
+3. còn lại: `height_method = default-5m`, 5 m quy ước, `height_source` trống.
+
+Số tự điền luôn là mức C, không tính vào "cao nhất"; nắng, bóng đổ, mật độ có dùng và tờ ghi rõ bao nhiêu nhà. Gói dựng trước bước này không có các giá trị trên và vẫn mở như cũ.
 
 Bậc chiều cao (Q25): 1 < 7 m · 2 7–14 · 3 14–28 · 4 28–55 · 5 > 55 m.
 

@@ -3,7 +3,7 @@
 // Answer: median sun hours on the ground + share of the ground with < 2 hours.
 import { T } from "../i18n.ts";
 import { answer, footer, frameAndHeader, page, type Ctx } from "../chrome.ts";
-import { framed, heightConfidence, legend } from "../parts.ts";
+import { fillNote, framed, heightConfidence, legend } from "../parts.ts";
 import { int, n, pathD, pct, tag } from "../svg.ts";
 import { SUN_DATES, sunHours, type SunDate } from "../m7/sun.ts";
 import { classOf, median } from "./block.ts";
@@ -55,6 +55,7 @@ export function sun(c: Ctx): string {
   o.push(legend(c, t["sun.legend"], items, [
     t["sun.note"].replace("{b}", int(c.site.frame.buffer_m ?? 0, lang)).replace("{h}", dec(g.day_h, 1, lang)),
     t["sun.note2"].replace("{n}", int(noH, lang)),
+    ...fillNote(c, inb),
   ]));
   o.push(footer(c, heightConfidence(c, t.confidence, t.with_height)));
   o.push("</svg>");

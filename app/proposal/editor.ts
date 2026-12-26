@@ -3,6 +3,7 @@
 // Geometry lives in one group in site metres (transform = pan / zoom, non-scaling strokes); handles and text are drawn in
 // screen pixels on top. "phac" = sketch (no calculation) · "chot" = locked map with shadows at one clock time
 // (core prismsOf / shadowPolys / roofShadows) · "so" = only what differs (shadow added / lost).
+import { DEFAULT_METHOD, GLO30_METHOD } from "../../schema/index.ts";
 import { hiddenIds, massRing, prismsOf, roofShadows, shadowPolys, type Prism } from "../core/proposal.ts";
 
 type Pt = [number, number];
@@ -589,6 +590,9 @@ export class Editor {
   /** Chip text of an existing building: "Nhà hiện trạng" / "mái +20,5 m · ~6 tầng" (floors estimated at the plan's floor height). */
   chipOfBld(b: any): [string, string] {
     const w = this.o.words();
+    // filled in by the pipeline: "≥" from the 30 m surface model, "tự điền" for the 5 m default
+    if (b.height_method === GLO30_METHOD) return [w.existing, `${w.roof} ≥ ${this.nf(b.height_m)} m · GLO-30`];
+    if (b.height_method === DEFAULT_METHOD) return [w.existing, `${w.roof} ~${this.nf(b.height_m)} m · ${w.en ? "filled in" : "tự điền"}`];
     return [w.existing, `${w.roof} +${this.nf(b.height_m)} m · ~${Math.max(1, Math.round(b.height_m / this.p.floor_height_m))} ${w.floors}`];
   }
   private hOf =(m: any) => m.height_m ?? (m.floors ?? 1) * this.p.floor_height_m;

@@ -9,7 +9,7 @@
   },
   "scripts": {
     "validate": "node tests/validate.ts",
-    "test": "node tests/validate.ts && node tests/gate.ts && node tests/tiles.ts && node tests/export3dm.ts && node tests/cut.ts && node tests/link.ts && node tests/mcp.ts",
+    "test": "node tests/validate.ts && node tests/fill.ts && node tests/gate.ts && node tests/tiles.ts && node tests/export3dm.ts && node tests/cut.ts && node tests/link.ts && node tests/mcp.ts",
     "tiles": "node tests/tiles.ts",
     "render": "node scripts/render.ts",
     "golden": "node scripts/render.ts tests/golden && node scripts/render.ts tests/golden --square",
