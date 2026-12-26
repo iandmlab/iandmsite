@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased
+## v0.2.2 — 2026-12-26
 
-Mostly building data for your own area (`pipeline/`). The shipped Ben Thanh sample is unchanged.
+Fixes for building data for your own area (`pipeline/`), a clearer guide for a first build, and small fixes in Proposed massing. The shipped Ben Thanh sample is unchanged.
 
 - The project is now called **I&M Site Analysis** and lives at <https://github.com/iandmlab/site-analysis>. Technical names are unchanged (the `iandmsite` MCP server, `IANDMSITE_PACK`, `IANDMSITE_OUT`), so existing installs keep working.
 - **Rebuild areas you built before this fix.** A 0.1° cell crossing an edge of the canopy-height rasters lost trees, or had them placed kilometres from where they stand, without any message. Delete the area's folders in `data/packs/` and `data/work/` and run the same command again (the downloads in `data/work/src/` are kept).
@@ -10,6 +10,12 @@ Mostly building data for your own area (`pipeline/`). The shipped Ben Thanh samp
 - Fixed: whole-province builds read only the rasters and terrain tiles at the four corners of the province.
 - When Overture removes the release the pipeline was tested with, it reads the newest one and says so.
 - The exported `.3dm` is now in Rhino 7 format: it was version 8, which Rhino 7 cannot open.
+- Guide (`docs/build-your-area.md`): `--tam` builds the 0.1° grid cell that contains the point, and what to do when the site is near the edge of that cell; run the build in a second terminal window; Python 3.12.10; an example `IANDMSITE_PACK`; what to do with your own areas after updating the app.
+- Build log in English with `--lang en` or `IANDM_LANG=en`. The duckdb and shapely warnings no longer fill the log.
+- After **Lock massing**, every sheet footer counts the buildings the sheet draws, not the existing site.
+- Proposed massing: the text column of *View large* shows again; the Lock button stays in view on short windows; the corner 3D view no longer takes drawing clicks; a flat mass says in plain words why it cannot be locked and what to do.
+- Zoning sheet: says what was found, instead of claiming that no open data can exist.
+- `LICENSE` names I&M Lab as the copyright holder. `DATA-LICENSE.md` carries the liability sentence required by the Copernicus DEM licence, article 6 (c).
 
 ## v0.2.1 — 2026-12-06
 
