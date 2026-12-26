@@ -105,7 +105,7 @@ When it prints `Local: http://localhost:5178/`, open that address in your browse
 | `npm error enoent … package.json` | The terminal is not in the right folder: go to the folder that contains `package.json` (step 2). |
 | `Port 5178 is already in use` | The app is already running in another terminal (use that one), or close it with `Ctrl + C` there. |
 | `npm install` fails with network errors | Check the internet connection / proxy, then run it again. |
-| "No data at …" and the card *No data for this area yet* | The point is outside the data area. Pick inside the orange outline, or build that area with the command on the card ([guide](docs/build-your-area.md)). |
+| "No data at …" and the card *No data for this area yet* | The point is outside the data area. Pick inside the orange outline, or build that area with the command on the card ([guide](docs/build-your-area.md)). *Outside the supported area*: the app cannot build data there, so the card has no command. |
 | Some district buttons say "outside pack" and are greyed | Those districts are outside the sample area. |
 | The map background is blank | No internet: the background map is online. You can still type a street name and create diagrams. |
 
@@ -243,7 +243,7 @@ Contributing: [CONTRIBUTING.md](CONTRIBUTING.md). Development notes and measurem
 | Copernicus DEM GLO-30 | Copernicus DEM licence | © DLR e.V. 2010–2014, © Airbus Defence and Space GmbH 2014–2018, provided under COPERNICUS by the EU and ESA |
 | ERA5 reanalysis via Open-Meteo (wind 2016–2025) | CC BY 4.0 | Copernicus ERA5 via Open-Meteo.com |
 
-The web app's background map is OpenFreeMap (© OpenMapTiles, data © OpenStreetMap contributors). Keep the attribution line printed on each sheet when you reuse it.
+The web app's background map is OpenFreeMap (© OpenMapTiles, data © OpenStreetMap contributors), shown without sea names, ferry routes, state and province names or lines, disputed or maritime borders, and without any third-party label or border in the offshore East Sea; the app labels the Hoang Sa and Truong Sa archipelagos of Viet Nam itself (`app/basemap.ts`). Keep the attribution line printed on each sheet when you reuse it.
 
 ## Contact
 

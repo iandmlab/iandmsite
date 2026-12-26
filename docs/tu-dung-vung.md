@@ -19,7 +19,7 @@ macOS / Linux: thay `py -3.12` bằng `python3.12` ở mọi lệnh trong trang 
 
 ## 2. Dựng
 
-Chọn một trong các lệnh sau, chạy trong cửa sổ lệnh đó, ở thư mục app. Trong app, nút *＋ Thêm vùng khác* ở thẻ chọn khu (hoặc bấm ra ngoài mọi vùng) hiện sẵn lệnh `--tam` cho tâm bản đồ (hoặc điểm vừa bấm) để chép.
+Chọn một trong các lệnh sau, chạy trong cửa sổ lệnh đó, ở thư mục app. Trong app, nút *＋ Thêm vùng khác* ở thẻ chọn khu (hoặc bấm ra ngoài mọi vùng) hiện sẵn lệnh `--tam` cho tâm bản đồ (hoặc điểm vừa bấm) để chép. Bản đồ hiện cả thế giới; chỗ app không dựng được dữ liệu thì thẻ báo vậy và không có lệnh.
 
 ```
 py -3.12 pipeline/run.py --tam 108.221,16.068          # ô lưới 0,1° (≈ 11 × 11 km) chứa điểm: kinh độ,vĩ độ

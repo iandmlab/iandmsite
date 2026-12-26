@@ -19,7 +19,7 @@ On macOS / Linux use `python3.12` instead of `py -3.12` everywhere on this page.
 
 ## 2. Build
 
-Pick one of these and run it in that terminal, in the app folder. In the app, *＋ Add another area* on the pick card (or a click outside every area) shows the `--tam` command for the map centre (or the clicked point), ready to copy.
+Pick one of these and run it in that terminal, in the app folder. In the app, *＋ Add another area* on the pick card (or a click outside every area) shows the `--tam` command for the map centre (or the clicked point), ready to copy. The map covers the whole world; where the app cannot build data, the card says so and shows no command.
 
 ```
 py -3.12 pipeline/run.py --tam 108.221,16.068          # the 0.1° grid cell (≈ 11 × 11 km) that contains a point: longitude,latitude

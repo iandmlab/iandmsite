@@ -160,6 +160,10 @@ export function eastOfLimit(lat: number, lon: number, r: number): boolean {
   return lon + d > EAST_LIMIT_LON;
 }
 
+/** False where pipeline/run.py refuses to build the 0.1° cell of a point: east of EAST_LIMIT_LON, or a cell touching the equator
+ *  or the prime meridian and beyond (box_scope). Sea is not checked here: the command says so. */
+export const canBuild = (lon: number, lat: number) => lon >= 0.1 && lat >= 0.1 && lon < EAST_LIMIT_LON;
+
 /** Square |x|, |y| ≤ h as shapely.box(-h, -h, h, h) builds it (same vertex order, so GEOS cuts the same way). */
 export const squareRing = (h: number): Geom => ({ type: "Polygon", coordinates: [[[h, -h], [h, h], [-h, h], [-h, -h], [h, -h]]] } as Geom);
 

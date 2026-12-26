@@ -105,7 +105,7 @@ Khi hiện `Local: http://localhost:5178/` thì tự mở địa chỉ đó tron
 | `npm error enoent … package.json` | Cửa sổ lệnh chưa ở đúng thư mục: vào thư mục có file `package.json` (bước 2). |
 | `Port 5178 is already in use` | App đang chạy ở cửa sổ lệnh khác (dùng cửa sổ đó), hoặc tắt nó bằng `Ctrl + C`. |
 | `npm install` lỗi mạng | Kiểm tra mạng / proxy rồi chạy lại. |
-| "Chưa có dữ liệu tại …" và thẻ *Khu này chưa có dữ liệu* | Điểm nằm ngoài vùng có dữ liệu: chọn trong viền cam, hoặc tự dựng khu đó bằng lệnh trên thẻ ([hướng dẫn](docs/tu-dung-vung.md)). |
+| "Chưa có dữ liệu tại …" và thẻ *Khu này chưa có dữ liệu* | Điểm nằm ngoài vùng có dữ liệu: chọn trong viền cam, hoặc tự dựng khu đó bằng lệnh trên thẻ ([hướng dẫn](docs/tu-dung-vung.md)). Thẻ *Ngoài vùng hỗ trợ*: app không dựng được dữ liệu ở đó nên không có lệnh. |
 | Nút khu vực ghi "ngoài gói", bị mờ | Khu đó nằm ngoài vùng mẫu. |
 | Nền bản đồ trắng | Mất mạng: nền bản đồ lấy online. Vẫn gõ tên đường và tạo tấm được. |
 
@@ -241,7 +241,7 @@ Góp ý mã: [CONTRIBUTING.md](CONTRIBUTING.md). Ghi chú phát triển và số
 | Copernicus DEM GLO-30 | Copernicus DEM licence | © DLR e.V. 2010–2014, © Airbus Defence and Space GmbH 2014–2018, cung cấp theo COPERNICUS bởi EU và ESA |
 | ERA5 reanalysis qua Open-Meteo (gió 2016–2025) | CC BY 4.0 | Copernicus ERA5 via Open-Meteo.com |
 
-Bản đồ nền của web app là OpenFreeMap (© OpenMapTiles, dữ liệu © OpenStreetMap contributors). Khi dùng lại tấm, giữ nguyên dòng ghi nguồn in ở chân tấm.
+Bản đồ nền của web app là OpenFreeMap (© OpenMapTiles, dữ liệu © OpenStreetMap contributors), khi hiện đã bỏ tên biển, tuyến phà, tên và ranh bang / tỉnh, đường biên có tranh chấp, đường biên trên biển, và mọi nhãn, đường biên của bên thứ ba ở vùng khơi Biển Đông; app tự ghi quần đảo Hoàng Sa và quần đảo Trường Sa của Việt Nam (`app/basemap.ts`). Khi dùng lại tấm, giữ nguyên dòng ghi nguồn in ở chân tấm.
 
 ## Liên hệ
 
