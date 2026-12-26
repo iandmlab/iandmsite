@@ -5,7 +5,7 @@
 // floors (units), or a number 1…n on the map with the values in the legend (labels: "numbered").
 import { T } from "../i18n.ts";
 import { answer, FLOOR_M, footer, frameAndHeader, page, zoneMark, type Ctx } from "../chrome.ts";
-import { bgroup, bpath, centroid, fillNote, framed, heightConfidence, legend, mainZone, polyArea, spread } from "../parts.ts";
+import { bgroup, bpath, centroid, fillNote, framed, heightConfidence, isFilled, legend, mainZone, polyArea, spread } from "../parts.ts";
 import { int, n, pct, tag } from "../svg.ts";
 
 export const RISE_DEFAULT = { highrise: 28, lowrise: 14 } as const; // ≥ 28 m ≈ 9+ floors · < 14 m ≈ 1–4 floors
@@ -62,7 +62,7 @@ function rise(c: Ctx, id: "highrise" | "lowrise"): string {
   const items: any[] = [{ id: "sel", fill: SEL, label: selLabel, sub: `${selSub} · ${int(sel.length, lang)}`, n: sel.length }];
   if (other.length) items.push({ id: "other", fill: OTHER, label: t.rise_other, sub: int(other.length, lang), n: other.length });
   if (none.length) items.push({ id: "none", fill: col.no_data, label: t.no_height, sub: int(none.length, lang), n: none.length });
-  if (selC.length) items.push({ id: "conf-C", fill: "url(#hatch)", under: SEL, label: t.conf_c, sub: int(selC.length, lang), n: selC.length });
+  if (selC.length) items.push({ id: "conf-C", fill: "url(#hatch)", under: SEL, label: inb.some(isFilled) ? t.fill.legend_c : t.conf_c, sub: int(selC.length, lang), n: selC.length });
   const notes = [t["rise.note"]];
   if (numbered && lab.length) {
     const list = lab.map((p, i) => `${i + 1} · ${fmt(p.it.height_m)}`);

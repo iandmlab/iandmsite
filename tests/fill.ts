@@ -46,7 +46,7 @@ reject("Google height at level C, 30 m² and up", (s) => Object.assign(at(s, mid
 const n = (svg: string, id: string) => Number(svg.match(new RegExp(`id="${id}"[^>]*data-n="(\\d+)"`))?.[1] ?? 0);
 for (const lang of ["vi", "en"] as const) {
   const T = (tile: TileId) => renderTile(site, { tile, style: "paper", lang });
-  const gone = lang === "vi" ? "có thể đã mất" : "may be gone", least = lang === "vi" ? "ít nhất theo GLO-30" : "at least, from GLO-30";
+  const gone = lang === "vi" ? "có thể đã mất" : "may be gone", least = lang === "vi" ? "theo GLO-30 (ít nhất)" : "from GLO-30 (at least)";
   const h = T("height"), c = T("confidence");
   row(n(h, "gone") === 2 && h.includes(gone) && h.includes(least), `height ${lang}`, `gone ${n(h, "gone")}`);
   row(h.includes("DLR e.V."), `height ${lang} names Copernicus`);
