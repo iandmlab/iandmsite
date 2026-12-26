@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { validate, tierOf, isFilled, DEFAULT_METHOD, GLO30_METHOD, GONE_FLAG } from "../schema/index.ts";
 import { renderTile, type TileId } from "../app/core/index.ts";
+import { tallestOf } from "../app/core/parts.ts";
 import { siteFacts, tileNumbers } from "../app/sheet-info.ts";
 
 const base = readFileSync(fileURLToPath(new URL("../schema/samples/site-context.ben-thanh.json", import.meta.url)), "utf8");
@@ -56,6 +57,10 @@ for (const lang of ["vi", "en"] as const) {
   const nums = [...siteFacts(site, lang), ...tileNumbers(site, "height", {}, lang), ...tileNumbers(site, "highrise", {}, lang)];
   row(!nums.some((x) => x.v === "400 m") && nums.some((x) => x.v === `${Math.round(top)} m`), `panel numbers ${lang}`);
 }
+const say = (l: any[]) => { const t = tallestOf(l); return `${t.mark}${t.h}${t.filled ? " filled" : ""}`; };
+const real = inb.find((b: any) => b.height_m > 10 && b.confidence === "B");
+const got = [[big, mid[0]], [mid[0], mid[3]], [mid[0], real], [mid[3]], []].map(say);
+row(got.join() === ["≥ 400 filled", "~5 filled", `${real.height_m}`, "0", "0"].join(), "tallest hidden building says when filled in", got.join(" · "));
 row(!inb.some((b: any) => isFilled(b) && b.confidence !== "C"), "every filled height is level C");
 console.log(bad ? `\n${bad} FAILED` : "\nall passed");
 process.exit(bad ? 1 : 0);

@@ -10,6 +10,11 @@ import { T } from "./i18n.ts";
 type Pt = [number, number];
 export { isFilled };
 export const maybeGone = (b: any): boolean => b.flag === GONE_FLAG;
+/** Height of the tallest building in a list, marked when that number was filled in: "≥ " from GLO-30, "~" for the 5 m default. */
+export function tallestOf(list: any[]): { h: number; mark: "" | "≥ " | "~"; filled: boolean } {
+  const b = list.reduce((a: any, x: any) => ((x.height_m ?? 0) > (a?.height_m ?? 0) ? x : a), null);
+  return { h: b?.height_m ?? 0, mark: b?.height_method === GLO30_METHOD ? "≥ " : b?.height_method === DEFAULT_METHOD ? "~" : "", filled: !!b && isFilled(b) };
+}
 /** Dashed outline of footprints that may be gone (no height, seen by Microsoft only). */
 export const goneStroke = (c: Ctx) => ({ stroke: c.s.color.text_muted, "stroke-width": 0.8, "stroke-dasharray": "2 1.6" });
 /** One line on heights the pipeline filled in and on footprints that may be gone; none (old packs: always) → no line. */
