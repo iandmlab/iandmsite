@@ -1,7 +1,7 @@
 {
   "name": "iandmsite",
   "private": true,
-  "version": "0.2.3",
+  "version": "0.3.0",
   "description": "I&M Site Analysis — site analysis diagrams for Vietnam from open data (I&M lab)",
   "type": "module",
   "engines": {
