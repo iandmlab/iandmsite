@@ -4,6 +4,7 @@
 
 Mostly building data for your own area (`pipeline/`). The shipped Ben Thanh sample is unchanged.
 
+- The project is now called **I&M Site Analysis** and lives at <https://github.com/iandmlab/site-analysis>. Technical names are unchanged (the `iandmsite` MCP server, `IANDMSITE_PACK`, `IANDMSITE_OUT`), so existing installs keep working.
 - **Rebuild areas you built before this fix.** A 0.1° cell crossing an edge of the canopy-height rasters lost trees, or had them placed kilometres from where they stand, without any message. Delete the area's folders in `data/packs/` and `data/work/` and run the same command again (the downloads in `data/work/src/` are kept).
 - Fixed: builds that stopped on a fresh install (duckdb 2.x, missing `scipy`, a sliver with no pixel).
 - Fixed: whole-province builds read only the rasters and terrain tiles at the four corners of the province.

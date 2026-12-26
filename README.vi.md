@@ -1,6 +1,6 @@
 [English](README.md) · **Tiếng Việt**
 
-# I&M Site
+# I&M Site Analysis
 
 Chọn một khu đất ở **TP.HCM**, khung tròn hoặc vuông → nhận bộ **tấm phân tích khu đất** (nhà, chiều cao, đường, cây xanh, nắng, bóng đổ, gió, đi bộ…), tấm nào cũng ghi rõ nguồn dữ liệu và mức tin cậy, một **diagram tách lớp** xuất được SVG vector, cùng file **.3dm** khối hiện trạng mở trong Rhino. Phác khối của bạn là 4 tấm được tính lại theo khối đó. Chạy hoàn toàn **trên máy của bạn**, chỉ dùng dữ liệu mở.
 
@@ -16,8 +16,8 @@ Làm tại I&M lab.
 ## Chạy nhanh (nếu bạn đã quen Git và Node)
 
 ```
-git clone https://github.com/iandmlab/iandmsite.git
-cd iandmsite
+git clone https://github.com/iandmlab/site-analysis.git
+cd site-analysis
 npm install
 npm run dev          # → mở http://localhost:5178
 ```
@@ -35,8 +35,8 @@ node -v
 Phải ra phiên bản **v22.18 trở lên** (v24, v26… đều được). Báo *not recognized* thì đóng cửa sổ lệnh, mở cái mới rồi thử lại.
 
 **2. Lấy mã nguồn**, một trong hai cách:
-- có Git: `git clone https://github.com/iandmlab/iandmsite.git`
-- không có Git: trên trang GitHub bấm **Code → Download ZIP**. Trên Windows, chuột phải file ZIP → **Extract All…** (mở ZIP mà không giải nén thì không chạy được). Thư mục tên `iandmsite-main`; nếu bên trong lại có một `iandmsite-main` nữa thì dùng thư mục bên trong: thư mục đúng là thư mục có file `package.json`.
+- có Git: `git clone https://github.com/iandmlab/site-analysis.git`
+- không có Git: trên trang GitHub bấm **Code → Download ZIP**. Trên Windows, chuột phải file ZIP → **Extract All…** (mở ZIP mà không giải nén thì không chạy được). Thư mục tên `site-analysis-main`; nếu bên trong lại có một `site-analysis-main` nữa thì dùng thư mục bên trong: thư mục đúng là thư mục có file `package.json`.
 
 **3. Mở cửa sổ lệnh trong thư mục đó.** Windows: mở thư mục bằng File Explorer, bấm vào thanh địa chỉ, gõ `cmd`, Enter · macOS: gõ `cd ` trong Terminal, kéo thư mục thả vào cửa sổ, Enter.
 
@@ -56,7 +56,7 @@ npm run dev
 
 Khi hiện `Local: http://localhost:5178/` thì tự mở địa chỉ đó trong trình duyệt (app không tự bật trình duyệt). Lúc này cửa sổ lệnh đứng yên là bình thường: **giữ nó mở** trong lúc dùng app, bấm `Ctrl + C` trong đó để tắt. Lần đầu nếu Windows Firewall hỏi về Node.js thì có thể bấm *Cancel*: app chỉ nói chuyện với chính máy bạn. Lần sau chỉ cần làm lại bước 3 và 5.
 
-**Cập nhật bản mới:** `git pull` rồi `npm install` (hoặc tải lại ZIP).
+**Cập nhật bản mới:** `git pull` rồi `npm install` (hoặc tải lại ZIP). Vùng bạn tự dựng có thể cần dựng lại: xem [Sau khi cập nhật app](docs/tu-dung-vung.md#sau-khi-cập-nhật-app).
 
 ## Dùng app
 
@@ -144,27 +144,33 @@ App không cần MCP server, MCP server cũng không cần app đang chạy.
 
 **App AI nào dùng được.** App nào khởi động được MCP server *trên máy* (stdio). Đã thử: **Claude Code** và **OpenAI Codex**. Theo tài liệu chính thức (chưa thử): Claude Desktop, Gemini CLI, Google Antigravity, VS Code (Copilot chế độ agent), Cursor. **Không dùng được:** bản web của ChatGPT, Grok và claude.ai, vì chúng chỉ nhận server trên internet công khai.
 
-**Cấu hình ở đâu cũng giống nhau:** lệnh `node` với **đường dẫn đầy đủ** tới `mcp/server.ts` trong thư mục của bạn. Thay `C:/Users/you/iandmsite` bằng thư mục của bạn (Windows: trong File Explorer, giữ Shift + chuột phải vào thư mục → *Copy as path*, rồi đổi `\` thành `/`).
+**Cấu hình ở đâu cũng giống nhau:** lệnh `node` với **đường dẫn đầy đủ** tới `mcp/server.ts` trong thư mục của bạn. Thay `C:/Users/you/site-analysis` bằng thư mục của bạn (Windows: trong File Explorer, giữ Shift + chuột phải vào thư mục → *Copy as path*, rồi đổi `\` thành `/`).
 
 - **Claude Code** ([cài đặt](https://code.claude.com/docs/en/overview)): mở cửa sổ lệnh trong thư mục repo, gõ `claude`. File `.mcp.json` có sẵn sẽ bật server; lần đầu bấm đồng ý. Gõ `/mcp` để kiểm: `iandmsite` phải *connected*.
 - **Codex** (app hoặc CLI): thêm vào `%USERPROFILE%\.codex\config.toml` (macOS / Linux: `~/.codex/config.toml`):
   ```toml
   [mcp_servers.iandmsite]
   command = "node"
-  args = ["C:/Users/you/iandmsite/mcp/server.ts"]
+  args = ["C:/Users/you/site-analysis/mcp/server.ts"]
   ```
 - **Claude Desktop, Gemini CLI, Antigravity, Cursor:** cùng một đoạn JSON, đặt trong `claude_desktop_config.json` (*Settings → Developer → Edit Config*, rồi khởi động lại Claude Desktop), `~/.gemini/settings.json`, `~/.gemini/config/mcp_config.json`, hoặc `.cursor/mcp.json`:
   ```json
-  { "mcpServers": { "iandmsite": { "command": "node", "args": ["C:/Users/you/iandmsite/mcp/server.ts"] } } }
+  { "mcpServers": { "iandmsite": { "command": "node", "args": ["C:/Users/you/site-analysis/mcp/server.ts"] } } }
   ```
 - **VS Code** (`.vscode/mcp.json`): lưu ý khoá là `servers`:
   ```json
-  { "servers": { "iandmsite": { "type": "stdio", "command": "node", "args": ["C:/Users/you/iandmsite/mcp/server.ts"] } } }
+  { "servers": { "iandmsite": { "type": "stdio", "command": "node", "args": ["C:/Users/you/site-analysis/mcp/server.ts"] } } }
   ```
 
 Các app này đổi giao diện thường xuyên: nếu bước nào khác đi, làm theo tài liệu MCP của chính app đó với lệnh và đường dẫn ở trên.
 
 - Biến môi trường (không bắt buộc): `IANDMSITE_PACK` (thư mục gói; mặc định = gói lõi đầy đủ nếu bạn đã dựng, không thì gói mẫu) · `IANDMSITE_OUT` (thư mục ghi file, mặc định `out/mcp/`).
+- Muốn hỏi về vùng bạn tự dựng, trỏ `IANDMSITE_PACK` vào **thư mục phiên bản**, tức thư mục có `manifest.json` (không phải `data/packs/vn-dn`), dùng đường dẫn đầy đủ, rồi khởi động lại server. Ví dụ, trong đoạn JSON ở trên (Claude Code: trong `.mcp.json`):
+  ```json
+  { "mcpServers": { "iandmsite": {
+      "command": "node", "args": ["C:/Users/you/site-analysis/mcp/server.ts"],
+      "env": { "IANDMSITE_PACK": "C:/Users/you/site-analysis/data/packs/vn-dn/v2026.Q4-e1082n160" } } } }
+  ```
 - Mẹo: gõ tên đường thì tâm khu đất nằm trên lòng đường; muốn AI đặt khối thì đưa toạ độ lô (chuột phải trên Google Maps để chép toạ độ).
 
 | Công cụ | Đầu vào | Đầu ra |
@@ -182,9 +188,12 @@ Các app này đổi giao diện thường xuyên: nếu bước nào khác đi,
 **Tự dựng khu của bạn, từng bước: [docs/tu-dung-vung.md](docs/tu-dung-vung.md).** Bấm vào chỗ chưa có dữ liệu trong app sẽ ra lệnh; một ô 0,1° (≈ 11 × 11 km) mất khoảng 10–15 phút:
 
 ```
-py -3.12 pipeline/run.py --tam 108.221,16.068          # ô quanh một điểm (kinh độ,vĩ độ)
+py -3.12 pipeline/run.py --tam 108.221,16.068          # ô lưới chứa điểm (kinh độ,vĩ độ)
 py -3.12 pipeline/run.py --tinh "Đà Nẵng" --o 0.1      # một ô ở trung tâm tỉnh (tên theo năm 2025)
+py -3.12 pipeline/run.py --tam 108.221,16.068 --lang en   # log dựng bằng tiếng Anh (mặc định: tiếng Việt)
 ```
+
+Ô là ô vuông cố định của lưới 0,1°, không lấy điểm của bạn làm tâm. Khu đất sát mép ô thì xem [hướng dẫn](docs/tu-dung-vung.md#2-dựng).
 
 Phần còn lại của mục này dành cho người làm phát triển; **dùng app thì không cần**. Gói mẫu được cắt từ một gói do pipeline dựng. Muốn dựng gói lõi TP.HCM đầy đủ (24 phường, ≈ 134.000 nhà, 28 MB) hay chỉnh cho vùng khác thì cần **Python 3.12** và mạng internet (Overture Maps trên S3, Google Open Buildings, Open-Meteo, Copernicus DEM, Meta canopy height). Lệnh dưới đây cho Windows; macOS / Linux thay `py -3.12` bằng `python3.12`.
 
@@ -236,4 +245,4 @@ Bản đồ nền của web app là OpenFreeMap (© OpenMapTiles, dữ liệu ©
 
 ## Liên hệ
 
-Câu hỏi, báo lỗi: [GitHub Issues](https://github.com/iandmlab/iandmsite/issues) (tiếng Việt hoặc tiếng Anh).
+Câu hỏi, báo lỗi: [GitHub Issues](https://github.com/iandmlab/site-analysis/issues) (tiếng Việt hoặc tiếng Anh).

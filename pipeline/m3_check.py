@@ -18,7 +18,7 @@ import shapely
 from shapely.geometry import shape
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import (FLOOR_H, FLOOR_METHOD, MIN_AREA_B, MIN_EST_HEIGHT, MIN_FOOTPRINT, SUSPECT_A, DUP_OVERLAP, TIER, LEVEL, duck)  # noqa: E402
+from config import (FLOOR_H, FLOOR_METHOD, MIN_AREA_B, MIN_EST_HEIGHT, MIN_FOOTPRINT, SUSPECT_A, DUP_OVERLAP, TIER, LEVEL, duck, msg)  # noqa: E402
 from m1_fetch import work, region  # noqa: E402
 from m2_merge import to_utm  # noqa: E402
 
@@ -164,8 +164,11 @@ def main(scope):
     rep["s"] = round(time.perf_counter() - t0, 1)
     (work(scope) / "m3" / "check.json").write_text(json.dumps(rep, indent=1, ensure_ascii=False), encoding="utf-8")
     bb = rep["buildings"]
-    print(f"M3 {scope}: nhà {bb['kept']} (bỏ trùng {bb['duplicates_dropped']}, nhỏ {bb['dropped_small']}, ngầm {bb['dropped_underground']},"
-          f" sửa hình {bb['invalid_fixed']}) · tin {bb['by_confidence']} · có h {bb['with_height']} · {rep['s']}s")
+    print(msg(f"M3 {scope}: nhà {bb['kept']} (bỏ trùng {bb['duplicates_dropped']}, nhỏ {bb['dropped_small']}, ngầm {bb['dropped_underground']},"
+              f" sửa hình {bb['invalid_fixed']}) · tin {bb['by_confidence']} · có h {bb['with_height']}",
+              f"M3 {scope}: buildings {bb['kept']} (dropped duplicate {bb['duplicates_dropped']}, small {bb['dropped_small']}, underground {bb['dropped_underground']},"
+              f" repaired shapes {bb['invalid_fixed']}) · confidence {bb['by_confidence']} · with height {bb['with_height']}")
+          + f" · {rep['s']}s")
 
 
 if __name__ == "__main__":

@@ -194,8 +194,8 @@ export class ProposalView {
         ${p.boundary ? `<button class="mrow ${this.ed.sel === "@ranh" ? "on" : ""}" data-sel="@ranh"><span class="sw2 rb"></span><span class="nm">${this.w("ranh")}</span><span class="mono mut" data-o="ra">—</span></button>` : ""}</div>${prm}
       <label class="op"><span>${this.w("hide")} · <b data-o="nh"></b></span><input type="checkbox" class="tg" data-a="hide" ${p.hide_existing_inside ? "checked" : ""}></label>
       <div class="met" data-o="kv"></div><p class="note" data-o="note"></p>
-      <button class="go" data-a="lock" ${this.canLock() ? "" : "disabled"}>${this.w("lock")}</button>
-      <p class="note" data-o="why"></p>
+      <div class="pe-lock"><button class="go" data-a="lock" ${this.canLock() ? "" : "disabled"}>${this.w("lock")}</button>
+      <p class="note" data-o="why"></p></div>
       <div class="act3"><button data-a="save-json">${this.w("save")}</button><button data-a="load-json">${this.w("load")}</button><button data-a="link">${this.w("link")}</button></div>`;
   }
   private hiddenCount() { return this.p.boundary && this.p.hide_existing_inside ? applyProposal(this.h.site, { ...this.p, masses: [] }).proposal.hidden.length : 0; }
@@ -285,7 +285,7 @@ export class ProposalView {
     }
     if (a === "svg") this.h.save(this.svgOf(this.cur), "image/svg+xml", `${this.h.site.id}__${p.id}__${this.cur}__${this.h.style()}__${this.h.lang()}.svg`);
     if (a === "shadow-svg") this.h.save(this.svgOf("shadow"), "image/svg+xml", `${this.h.site.id}__${p.id}__shadow-${this.date}-${this.hour}h${this.cmp ? "-so-sanh" : ""}__${this.h.style()}__${this.h.lang()}.svg`);
-    if (a === "big") this.h.big(this.svgOf(this.cur), `<div class="info"><div class="no">${this.w("big_no")}</div><h2>${esc(this.title(this.cur))}</h2><p class="q">${esc(question(this.cur, this.h.lang()) ?? "")}</p></div>`);
+    if (a === "big") this.h.big(this.svgOf(this.cur), `<div class="lbi"><div class="no">${this.w("big_no")}</div><h2>${esc(this.title(this.cur))}</h2><p class="q">${esc(question(this.cur, this.h.lang()) ?? "")}</p></div>`);
     if (a === "3dm") {
       try { const b = await this.h.make3dm(this.doc()); this.h.save(b, "application/octet-stream", `${this.h.site.id}__${p.id}.3dm`); }
       catch (e: any) { console.error(e); this.h.say(this.f("err_3dm", { e: e.message ?? e }), true); }
@@ -430,7 +430,9 @@ export class ProposalView {
       this.drawCol();
     } catch (e: any) {
       console.error(e);
-      this.h.say(this.f("err_lock", { e: e.message ?? e }), true);
+      // a polygon whose corners snapped together: say what happened and what to do, not the schema's words
+      const flat = String(e.message ?? e).includes("footprint has zero area");
+      this.h.say(flat ? this.f("err_flat") : this.f("err_lock", { e: e.message ?? e }), true);
       this.back();
     }
   }

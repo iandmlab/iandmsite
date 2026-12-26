@@ -1,6 +1,6 @@
 **English** · [Tiếng Việt](README.vi.md)
 
-# I&M Site
+# I&M Site Analysis
 
 Pick a site in **Ho Chi Minh City**, as a circle or a square → get a set of **site analysis diagrams** (buildings, height, roads, green, sun, shadow, wind, walking distance…), each stating its data source and confidence level, an **exploded layer diagram** you can export as vector SVG, and a **Rhino .3dm** massing model of the surroundings. Sketch your own massing and four sheets are recomputed with it. Everything runs **on your own computer**, from open data only.
 
@@ -16,8 +16,8 @@ Made at I&M lab.
 ## Quick start (if you already use Git and Node)
 
 ```
-git clone https://github.com/iandmlab/iandmsite.git
-cd iandmsite
+git clone https://github.com/iandmlab/site-analysis.git
+cd site-analysis
 npm install
 npm run dev          # → open http://localhost:5178
 ```
@@ -35,8 +35,8 @@ node -v
 It must print a version **v22.18 or higher** (v24, v26… are fine). If it says *not recognized*, close the terminal, open a new one, and try again.
 
 **2. Get the code**, either way works:
-- with Git: `git clone https://github.com/iandmlab/iandmsite.git`
-- without Git: on the GitHub page click **Code → Download ZIP**. On Windows, right-click the ZIP → **Extract All…** (opening the ZIP without extracting does not work). The folder is called `iandmsite-main`; if it contains a second `iandmsite-main` inside, use the inner one: the right folder is the one that contains `package.json`.
+- with Git: `git clone https://github.com/iandmlab/site-analysis.git`
+- without Git: on the GitHub page click **Code → Download ZIP**. On Windows, right-click the ZIP → **Extract All…** (opening the ZIP without extracting does not work). The folder is called `site-analysis-main`; if it contains a second `site-analysis-main` inside, use the inner one: the right folder is the one that contains `package.json`.
 
 **3. Open a terminal in that folder.** Windows: open the folder in File Explorer, click the address bar, type `cmd`, press Enter · macOS: type `cd ` in Terminal, drag the folder onto the window, press Enter.
 
@@ -56,7 +56,7 @@ npm run dev
 
 When it prints `Local: http://localhost:5178/`, open that address in your browser yourself (it does not open by itself). The terminal then looks idle: that is normal, **keep it open** while you use the app, and press `Ctrl + C` in it to stop. If Windows Firewall asks about Node.js the first time, you can choose *Cancel*: the app only talks to your own computer. Next time you only repeat step 3 and step 5.
 
-**Update to a newer version:** `git pull` then `npm install` (or download the ZIP again).
+**Update to a newer version:** `git pull` then `npm install` (or download the ZIP again). Areas you built yourself may need rebuilding: see [After updating the app](docs/build-your-area.md#after-updating-the-app).
 
 ## Using the app
 
@@ -144,27 +144,33 @@ The app does not need the MCP server, and the MCP server does not need the app t
 
 **Which AI apps work.** Any app that can start a *local* (stdio) MCP server. Tested: **Claude Code** and **OpenAI Codex**. Following their official docs (not tested by us): Claude Desktop, Gemini CLI, Google Antigravity, VS Code (Copilot agent mode), Cursor. **Not possible:** the web versions of ChatGPT, Grok and claude.ai, which only accept servers on the public internet.
 
-**The setting is the same everywhere:** the command `node` with the **full path** of `mcp/server.ts` in your folder. Replace `C:/Users/you/iandmsite` with your folder (Windows: in File Explorer, Shift + right-click the folder → *Copy as path*, then change `\` to `/`).
+**The setting is the same everywhere:** the command `node` with the **full path** of `mcp/server.ts` in your folder. Replace `C:/Users/you/site-analysis` with your folder (Windows: in File Explorer, Shift + right-click the folder → *Copy as path*, then change `\` to `/`).
 
 - **Claude Code** ([install](https://code.claude.com/docs/en/overview)): open a terminal in the repo folder and run `claude`. The included `.mcp.json` starts the server; approve it the first time. Check with `/mcp`: `iandmsite` should be *connected*.
 - **Codex** (app or CLI): add to `%USERPROFILE%\.codex\config.toml` (macOS / Linux: `~/.codex/config.toml`):
   ```toml
   [mcp_servers.iandmsite]
   command = "node"
-  args = ["C:/Users/you/iandmsite/mcp/server.ts"]
+  args = ["C:/Users/you/site-analysis/mcp/server.ts"]
   ```
 - **Claude Desktop, Gemini CLI, Antigravity, Cursor:** the same JSON block, in `claude_desktop_config.json` (*Settings → Developer → Edit Config*, then restart Claude Desktop), `~/.gemini/settings.json`, `~/.gemini/config/mcp_config.json`, or `.cursor/mcp.json`:
   ```json
-  { "mcpServers": { "iandmsite": { "command": "node", "args": ["C:/Users/you/iandmsite/mcp/server.ts"] } } }
+  { "mcpServers": { "iandmsite": { "command": "node", "args": ["C:/Users/you/site-analysis/mcp/server.ts"] } } }
   ```
 - **VS Code** (`.vscode/mcp.json`): note the key is `servers`:
   ```json
-  { "servers": { "iandmsite": { "type": "stdio", "command": "node", "args": ["C:/Users/you/iandmsite/mcp/server.ts"] } } }
+  { "servers": { "iandmsite": { "type": "stdio", "command": "node", "args": ["C:/Users/you/site-analysis/mcp/server.ts"] } } }
   ```
 
 These apps change often: if a step differs, follow the app's own MCP documentation with the command and path above.
 
 - Environment variables (optional): `IANDMSITE_PACK` (pack folder; default = the full core pack if you built it, else the sample pack) · `IANDMSITE_OUT` (output folder, default `out/mcp/`).
+- To ask about an area you built, point `IANDMSITE_PACK` at its **version folder**, the one that contains `manifest.json` (not `data/packs/vn-dn`), with its full path, then restart the server. For example, in the JSON block above (in Claude Code: in `.mcp.json`):
+  ```json
+  { "mcpServers": { "iandmsite": {
+      "command": "node", "args": ["C:/Users/you/site-analysis/mcp/server.ts"],
+      "env": { "IANDMSITE_PACK": "C:/Users/you/site-analysis/data/packs/vn-dn/v2026.Q4-e1082n160" } } } }
+  ```
 - Tip: a street name puts the site centre on the road; give the assistant your plot's coordinates (right-click in Google Maps copies them) before asking it to place masses.
 
 | Tool | Input | Output |
@@ -182,9 +188,12 @@ These apps change often: if a step differs, follow the app's own MCP documentati
 **Your own area, step by step: [docs/build-your-area.md](docs/build-your-area.md).** Clicking a place without data in the app shows the command; one 0.1° cell (≈ 11 × 11 km) takes about 10–15 minutes:
 
 ```
-py -3.12 pipeline/run.py --tam 108.221,16.068          # the cell around a point (longitude,latitude)
+py -3.12 pipeline/run.py --tam 108.221,16.068          # the grid cell that contains a point (longitude,latitude)
 py -3.12 pipeline/run.py --tinh "Đà Nẵng" --o 0.1      # a cell at the centre of a province (2025 names)
+py -3.12 pipeline/run.py --tam 108.221,16.068 --lang en   # build log in English (default: Vietnamese)
 ```
+
+A cell is a fixed square of a 0.1° grid, not a square centred on your point. For a site near its edge, see [the guide](docs/build-your-area.md#2-build).
 
 The rest of this section is for developers; **not needed to use the app**. The sample pack is cut from a pack built by the pipeline. To build the full Ho Chi Minh City core (24 wards, ≈ 134,000 buildings, 28 MB) or adapt it to another area you need **Python 3.12** and an internet connection (Overture Maps on S3, Google Open Buildings, Open-Meteo, Copernicus DEM, Meta canopy height). The commands below are for Windows; on macOS / Linux use `python3.12` instead of `py -3.12`.
 
@@ -238,4 +247,4 @@ The web app's background map is OpenFreeMap (© OpenMapTiles, data © OpenStreet
 
 ## Contact
 
-Questions and bug reports: [GitHub Issues](https://github.com/iandmlab/iandmsite/issues) (English or Vietnamese).
+Questions and bug reports: [GitHub Issues](https://github.com/iandmlab/site-analysis/issues) (English or Vietnamese).

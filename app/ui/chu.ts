@@ -140,14 +140,14 @@ Object.assign(MSG, {
   cov_n: ["{n} vùng", "{n} areas"],
   cov_n1: ["1 vùng", "1 area"],
   cov_wards: ["{n} phường", "{n} wards"],
-  nd_p_add: ["Dời bản đồ tới khu cần thêm: lệnh dưới đây lấy tâm bản đồ, dựng một ô 11 × 11 km quanh đó, khoảng {m} phút.",
-    "Move the map to the area you need: the command below takes the map centre and builds an 11 × 11 km cell around it, about {m} minutes."],
+  nd_p_add: ["Dời bản đồ tới khu cần thêm: lệnh dưới đây lấy tâm bản đồ, dựng ô lưới 11 × 11 km chứa điểm đó, khoảng {m} phút. Khu đất sát mép ô thì xem hướng dẫn.",
+    "Move the map to the area you need: the command below takes the map centre and builds the 11 × 11 km grid cell it falls in, about {m} minutes. Site near the edge of the cell? See the guide."],
   pack_open: ["Đang mở gói {v}…", "Opening pack {v}…"],
 } satisfies Record<string, [string, string]>);
 /** Self-build guide (docs/, VI + EN). */
 export const GUIDE_URL = {
-  vi: "https://github.com/iandmlab/iandmsite/blob/main/docs/tu-dung-vung.md",
-  en: "https://github.com/iandmlab/iandmsite/blob/main/docs/build-your-area.md",
+  vi: "https://github.com/iandmlab/site-analysis/blob/main/docs/tu-dung-vung.md",
+  en: "https://github.com/iandmlab/site-analysis/blob/main/docs/build-your-area.md",
 };
 
 // Proposal
@@ -219,6 +219,8 @@ export const PMSG: Record<string, [string, string]> = {
   link_ok: ["Đã chép link ({n} ký tự) — mở lại ra đúng khu đất + khối.", "Link copied ({n} characters): opens the same site and massing."],
   link_err: ["Không chép được link: {e}", "Could not copy the link: {e}"],
   err_3dm: ["Lỗi .3dm: {e}", ".3dm failed: {e}"], err_lock: ["Lỗi khi chốt khối: {e}", "Locking failed: {e}"],
+  err_flat: ["Một khối bị dẹt, không có diện tích, vì các góc hút vào nhau. Xoá khối đó, phóng to (lăn chuột) hoặc giữ Alt, rồi vẽ lại.",
+    "One mass is flat (it has no area) because its corners snapped together. Delete it, zoom in (mouse wheel) or hold Alt, and draw it again."],
   not_p: ["không phải file Proposal (kind ≠ proposal)", "not a Proposal file (kind ≠ proposal)"],
   other_site: ["Proposal vẽ cho tâm {a} — khác khu đất đang mở; toạ độ giữ nguyên theo mét.", "This Proposal was drawn for centre {a}, not the open site; coordinates kept in metres."],
   loaded: ["Đã nạp {n} khối{r}.", "Loaded {n} masses{r}."], loaded_r: [" + ranh", " + boundary"],

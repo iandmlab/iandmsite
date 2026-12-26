@@ -14,7 +14,7 @@ from shapely.ops import unary_union
 
 sys.path.insert(0, str(Path(__file__).parent))
 import config  # noqa: E402
-from config import (DATA, FETCH_CELL, HCM_REGION, CORE_WARDS, XANH, EAST_LIMIT_LON, EAST_LIMIT_MSG, region_spec,
+from config import (DATA, FETCH_CELL, HCM_REGION, CORE_WARDS, XANH, EAST_LIMIT_LON, EAST_LIMIT_MSG, EAST_LIMIT_MSG_EN, msg, region_spec,
                     PLACE_MIN_FETCH, CHM_URL, CHM_ZOOM, DEM_URL, duck)  # noqa: E402
 
 LAYERS = {
@@ -92,11 +92,13 @@ def region_tinh(scope, con, f):
     rows = con.execute(f"""SELECT ST_AsWKB(geometry) FROM read_parquet('{config.OVERTURE}/theme=divisions/type=division_area/*', hive_partitioning=1)
         WHERE country = 'VN' AND subtype = 'region' AND class = 'land' AND region = '{spec['code']}'""").fetchall()
     if not rows:
-        raise SystemExit(f"Không thấy ranh tỉnh {spec['code']} trong Overture divisions {config.OVERTURE_RELEASE}")
+        raise SystemExit(msg(f"Không thấy ranh tỉnh {spec['code']} trong Overture divisions {config.OVERTURE_RELEASE}",
+                             f"No boundary for province {spec['code']} in Overture divisions {config.OVERTURE_RELEASE}"))
     prov = unary_union([wkb.loads(bytes(g)) for (g,) in rows])
     geom = prov.intersection(box(*spec["clip"])) if spec.get("clip") else prov
     if geom.is_empty:
-        raise SystemExit(f"Khung {spec['clip']} không chạm tỉnh {spec['region']}")
+        raise SystemExit(msg(f"Khung {spec['clip']} không chạm tỉnh {spec['region']}",
+                             f"Box {spec['clip']} does not touch the province {spec['region']}"))
     x0, y0, x1, y1 = geom.bounds
     rows = con.execute(f"""SELECT names.primary, ST_AsWKB(geometry) FROM read_parquet('{config.OVERTURE}/theme=divisions/type=division_area/*', hive_partitioning=1)
         WHERE country = 'VN' AND subtype = 'locality' AND bbox.xmin < {x1} AND bbox.xmax > {x0} AND bbox.ymin < {y1} AND bbox.ymax > {y0}""").fetchall()
@@ -119,9 +121,10 @@ def clip_east(geom, props):
     w, s, e, n = geom.bounds
     kept = geom.intersection(box(min(w, EAST_LIMIT_LON) - 1, s - 1, EAST_LIMIT_LON, n + 1))
     if kept.is_empty:
-        raise SystemExit(EAST_LIMIT_MSG)
+        raise SystemExit(msg(EAST_LIMIT_MSG, EAST_LIMIT_MSG_EN))
     props["clipped_east_of_lon"] = EAST_LIMIT_LON
-    print(f"M1: bỏ phần ranh vùng phía đông {EAST_LIMIT_LON}°E", flush=True)
+    print(msg(f"M1: bỏ phần ranh vùng phía đông {EAST_LIMIT_LON}°E",
+                  f"M1: dropped the part of the boundary east of {EAST_LIMIT_LON}°E"), flush=True)
     return kept
 
 
@@ -177,7 +180,7 @@ def rasters(geom):
                 urllib.request.urlretrieve(url, tmp)
             except urllib.error.HTTPError as err:
                 if err.code in (403, 404) and name.startswith("dem_"):   # ô DEM toàn biển: Copernicus không phát hành
-                    print(f"M1 raster {name}: không có (ô biển) · bỏ qua", flush=True)
+                    print(msg(f"M1 raster {name}: không có (ô biển) · bỏ qua", f"M1 raster {name}: none (sea cell) · skipped"), flush=True)
                     continue
                 raise
             tmp.replace(f)
@@ -226,7 +229,7 @@ def main(scope):
     log["totals"] = tot
     log["bytes"] = sum(v["bytes"] for c in log["cells"].values() for v in c.values())
     log_f.write_text(json.dumps(log, indent=1), encoding="utf-8")
-    print(f"M1 {scope}: {len(cs)} ô · {tot} · {log['bytes'] / 1e6:.1f} MB · {time.perf_counter() - t_all:.0f}s")
+    print(f"M1 {scope}: {len(cs)} {msg('ô', 'cells')} · {tot} · {log['bytes'] / 1e6:.1f} MB · {time.perf_counter() - t_all:.0f}s")
 
 
 if __name__ == "__main__":

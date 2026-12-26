@@ -61,8 +61,8 @@ export function export3dm(site: any, opts: Export3dmOptions): Uint8Array {
   if (!rh?.File3dm) throw new Error("export3dm: opts.rhino must be an initialised rhino3dm module");
   const gid = guid(site.id);
   const doc = new rh.File3dm();
-  doc.applicationName = "I&M Site";
-  doc.applicationUrl = "https://github.com/iandmlab/iandmsite";
+  doc.applicationName = "I&M Site Analysis";
+  doc.applicationUrl = "https://github.com/iandmlab/site-analysis";
   doc.applicationDetails = `site-context ${site.schema_version} · ${site.region_pack.id} ${site.region_pack.version}`;
 
   // units + tolerance + Earth anchor (model origin = site centre)

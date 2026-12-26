@@ -6,10 +6,10 @@ App đi kèm dữ liệu khu trung tâm TP.HCM. Bấm vào chỗ chưa có dữ 
 
 ## 1. Cài đặt (một lần)
 
-Bạn đã có app (Git + Node, xem [README](../README.vi.md)). Dựng dữ liệu cần thêm **Python 3.12**:
+Bạn đã có app (Node.js; Git không bắt buộc, xem [README](../README.vi.md)). Dựng dữ liệu cần thêm **Python 3.12**:
 
-1. Cài Python 3.12 từ [python.org](https://www.python.org/downloads/) (Windows: tích *Add python.exe to PATH*).
-2. Trong thư mục app:
+1. Cài **Python 3.12**. Nút tải trên python.org cho bản mới hơn, nên mở [trang Python 3.12.10](https://www.python.org/downloads/release/python-31210/) (bản 3.12 cuối còn file cài; các bản 3.12 sau chỉ có mã nguồn), lấy *Windows installer (64-bit)* hoặc file cài macOS. Windows: tích *Add python.exe to PATH*.
+2. Mở cửa sổ lệnh trong thư mục app. Nếu app đang chạy thì đây là cửa sổ **thứ hai**: giữ nguyên cửa sổ đầu. Rồi cài thư viện:
 
 ```
 py -3.12 -m pip install -r pipeline/requirements.txt
@@ -19,10 +19,10 @@ macOS / Linux: thay `py -3.12` bằng `python3.12` ở mọi lệnh trong trang 
 
 ## 2. Dựng
 
-Chọn một trong các lệnh sau, chạy trong thư mục app. Trong app, nút *＋ Thêm vùng khác* ở thẻ chọn khu (hoặc bấm ra ngoài mọi vùng) hiện sẵn lệnh `--tam` cho tâm bản đồ (hoặc điểm vừa bấm) để chép.
+Chọn một trong các lệnh sau, chạy trong cửa sổ lệnh đó, ở thư mục app. Trong app, nút *＋ Thêm vùng khác* ở thẻ chọn khu (hoặc bấm ra ngoài mọi vùng) hiện sẵn lệnh `--tam` cho tâm bản đồ (hoặc điểm vừa bấm) để chép.
 
 ```
-py -3.12 pipeline/run.py --tam 108.221,16.068          # ô 0,1° (≈ 11 × 11 km) quanh một điểm: kinh độ,vĩ độ
+py -3.12 pipeline/run.py --tam 108.221,16.068          # ô lưới 0,1° (≈ 11 × 11 km) chứa điểm: kinh độ,vĩ độ
 py -3.12 pipeline/run.py --tinh "Đà Nẵng" --o 0.1      # một ô 0,1° ở trung tâm tỉnh
 py -3.12 pipeline/run.py --tinh "Đà Nẵng" --o 0.2      # 2 × 2 ô (≈ 22 × 22 km)
 py -3.12 pipeline/run.py --tinh "Đà Nẵng"              # cả tỉnh (lớn: nhiều giờ, nhiều GB)
@@ -31,12 +31,19 @@ py -3.12 pipeline/run.py --tinh "Đà Nẵng"              # cả tỉnh (lớn:
 - `--tam` là lệnh thẻ trong app đưa cho bạn: điểm bạn vừa bấm. Tỉnh được tìm theo điểm.
 - `--tinh` nhận tên tỉnh, thành phố có dấu hay không dấu ("Da Nang", "Thành phố Đà Nẵng"), theo sắp xếp hành chính 2025 (34 tỉnh). Gõ sai tên thì lệnh in danh sách đầy đủ.
 - `--o` là cạnh ô vuông tính bằng độ, bội của 0,1.
+- **Khu đất sát mép ô?** `--tam` dựng ô lưới cố định mà điểm rơi vào (mép ô nằm ở các số chẵn một phần mười độ: 108,2, 108,3 …), không phải ô vuông lấy điểm làm tâm, nên khu sát mép sẽ bị cụt ở đó. Thêm `--o 0.3` để dựng ô ấy cùng vòng ô bao quanh (9 ô ≈ 33 × 33 km, chạy lâu hơn nhiều). `--o 0.2` nhỏ hơn nhưng chỉ thêm các ô phía đông và phía bắc. Nếu đã dựng ô đơn thì xoá thư mục của nó trong `data/packs/`: chỗ các vùng chồng nhau, app mở vùng nhỏ nhất. Chỉ phần nằm trong tỉnh của điểm được dựng.
 
 Chạy xong bạn thấy dòng `gate: PASS …` và thư mục gói mới, ví dụ `data/packs/vn-dn/v2026.Q4-e1082n160`.
 
 ## 3. Mở trong app
 
 Chạy `npm run dev` (hoặc tải lại trang nếu app đang mở). Vùng mới hiện trên bản đồ với viền cam và tên vùng, và trong ô *Vùng có dữ liệu trên máy* ở thẻ chọn khu (*Xem ↗* để tới vùng); bấm vào trong viền là app mở gói đó. Mở thẳng cũng được: `http://localhost:5178/?pack=/packs/vn-dn/v2026.Q4-e1082n160`.
+
+Server AI (MCP) mỗi lần đọc một gói và không tự đổi. Muốn dùng vùng này ở đó, đặt `IANDMSITE_PACK` là đường dẫn đầy đủ của thư mục phiên bản ấy (thư mục có `manifest.json`): xem [README](../README.vi.md#dùng-kèm-ai-không-bắt-buộc).
+
+## Sau khi cập nhật app
+
+Cập nhật không tự dựng lại các vùng bạn đã dựng. Khi [CHANGELOG](../CHANGELOG.md) bảo dựng lại (bản hiện tại có), xoá hai thư mục của vùng cũ rồi chạy lại đúng lệnh cũ. Với ví dụ ở trên đó là `data/packs/vn-dn/v2026.Q4-e1082n160` và `data/work/vn-dn-e1082n160`. Giữ `data/work/src/`: các file tải nặng nằm ở đó. Nếu bạn cập nhật bằng cách tải lại ZIP thì các vùng vẫn nằm ở thư mục cũ.
 
 ## Thời gian và dung lượng (đo thật)
 

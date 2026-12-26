@@ -8,6 +8,8 @@ Tỉnh: ranh Overture divisions (34 tỉnh, sắp xếp hành chính 2025; ODbL,
 được ("Da Nang", "Thành phố Đà Nẵng"). --o là bội của 0,1° (ô tải M1): 0.1 = 1 ô ≈ 11 × 11 km, 0.2 = 2 × 2 ô …
 Phạm vi tỉnh: gói vn-<mã ISO 3166-2>/v<quý>[-e<kinh×10>n<vĩ×10>[k<số ô>]] (vd vn-dn/v2026.Q4-e1082n160), dữ liệu trung
 gian ở data/work/<id>[-e…]/ (spec scope.json), múi UTM theo kinh độ (IANDM_EPSG truyền cho các bước).
+--lang en|vi (hoặc biến môi trường IANDM_LANG): ngôn ngữ của log dựng; mặc định tiếng Việt.
+Build log in English: add --lang en, or set IANDM_LANG=en.
 Mỗi bước bỏ qua phần đã có trong data/work/<scope>/ (chạy lại tiếp được). Muốn dựng lại từ đầu: xoá data/work/<scope>/.
 Kết quả: gói ở data/packs/<id>/<version>/ (chỉ khi qua cổng Schema) + data/work/<scope>/run.json (giây từng bước).
 """
@@ -17,7 +19,7 @@ from pathlib import Path
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE))
 import config  # noqa: E402
-from config import DATA, EAST_LIMIT_LON, EAST_LIMIT_MSG, FETCH_CELL, utm_epsg  # noqa: E402
+from config import DATA, EAST_LIMIT_LON, EAST_LIMIT_MSG, EAST_LIMIT_MSG_EN, FETCH_CELL, msg, utm_epsg  # noqa: E402
 
 STEPS = ("m1_fetch", "m2_merge", "m3_check", "m3b_layers", "m4_pack")
 ID_ALIAS = {"VN-SG": "vn-hcm"}           # gói TP.HCM có sẵn mang id vn-hcm (mã ISO là VN-SG)
@@ -42,7 +44,8 @@ def regions():
         return json.loads(f.read_text(encoding="utf-8"))
     from config import duck
     con = duck()
-    print("Tra danh sách tỉnh (Overture divisions, ~30 s, một lần)…", flush=True)
+    print(msg("Tra danh sách tỉnh (Overture divisions, ~30 s, một lần)…",
+              "Looking up the province list (Overture divisions, ~30 s, once)…"), flush=True)
     src = f"read_parquet('{config.OVERTURE}/theme=divisions/type={{}}/*', hive_partitioning=1)"
     areas = con.execute(f"""SELECT region, any_value(names.primary), any_value(names.common['en']),
         min(bbox.xmin), min(bbox.ymin), max(bbox.xmax), max(bbox.ymax) FROM {src.format('division_area')}
@@ -71,8 +74,9 @@ def find_name(q, regs):
         k = k.removeprefix(p)
     hit = [r for r in regs if fold(short(r["name"])) == k] or [r for r in regs if k and k in fold(r["name"]) + " " + fold(r["en"])]
     if len(hit) != 1:
-        names = ", ".join(short(r["name"]) for r in regs)
-        raise SystemExit(f"{'Không thấy' if not hit else 'Nhiều tỉnh khớp'} \"{q}\". Các tỉnh (Overture {config.OVERTURE_RELEASE}): {names}")
+        names = ", ".join(msg(short(r["name"]), fold(r["en"]).title().replace(" Province", "")) for r in regs)
+        raise SystemExit(msg(f"{'Không thấy' if not hit else 'Nhiều tỉnh khớp'} \"{q}\". Các tỉnh (Overture {config.OVERTURE_RELEASE}): {names}",
+                             f"{'No province matches' if not hit else 'Several provinces match'} \"{q}\". Provinces (Overture {config.OVERTURE_RELEASE}): {names}"))
     return hit[0]
 
 
@@ -80,13 +84,15 @@ def find_point(lon, lat, regs):
     from config import duck
     cand = [r for r in regs if r["bbox"][0] <= lon <= r["bbox"][2] and r["bbox"][1] <= lat <= r["bbox"][3]]
     if not cand:
-        raise SystemExit(f"Điểm {lon}, {lat} nằm ngoài mọi tỉnh Việt Nam (Overture divisions)")
+        raise SystemExit(msg(f"Điểm {lon}, {lat} nằm ngoài mọi tỉnh Việt Nam (Overture divisions)",
+                             f"Point {lon}, {lat} is outside every province of Viet Nam (Overture divisions)"))
     codes = ",".join(f"'{r['code']}'" for r in cand)
     hit = duck().execute(f"""SELECT region FROM read_parquet('{config.OVERTURE}/theme=divisions/type=division_area/*', hive_partitioning=1)
         WHERE country = 'VN' AND subtype = 'region' AND class = 'land' AND region IN ({codes})
           AND ST_Contains(geometry, ST_Point({lon}, {lat})) LIMIT 1""").fetchall()
     if not hit:
-        raise SystemExit(f"Điểm {lon}, {lat} không nằm trên đất liền tỉnh nào (biển?)")
+        raise SystemExit(msg(f"Điểm {lon}, {lat} không nằm trên đất liền tỉnh nào (biển?)",
+                             f"Point {lon}, {lat} is not on the land of any province (sea?)"))
     return next(r for r in cand if r["code"] == hit[0][0])
 
 
@@ -110,12 +116,13 @@ def make_scope(a):
     else:
         k = round(o / FETCH_CELL)
         if k < 1 or abs(k * FETCH_CELL - o) > 1e-9:
-            raise SystemExit(f"--o phải là bội của {FETCH_CELL}° (ô tải M1), vd 0.1 hoặc 0.2")
+            raise SystemExit(msg(f"--o phải là bội của {FETCH_CELL}° (ô tải M1), vd 0.1 hoặc 0.2",
+                                 f"--o must be a multiple of {FETCH_CELL}° (the M1 download cell), e.g. 0.1 or 0.2"))
         i0 = math.floor(lon / FETCH_CELL) - (k - 1) // 2
         j0 = math.floor(lat / FETCH_CELL) - (k - 1) // 2
         clip = [round(i0 * FETCH_CELL, 4), round(j0 * FETCH_CELL, 4), round((i0 + k) * FETCH_CELL, 4), round((j0 + k) * FETCH_CELL, 4)]
         if clip[0] >= EAST_LIMIT_LON:
-            raise SystemExit(EAST_LIMIT_MSG)
+            raise SystemExit(msg(EAST_LIMIT_MSG, EAST_LIMIT_MSG_EN))
         sfx = f"e{i0}n{j0}" + (f"k{k}" if k > 1 else "")
         deg = f"{o:g}"
         name = dict(vi=f"{nm_vi}: ô {deg}° từ {clip[0]:.1f}° Đ, {clip[1]:.1f}° B".replace(".", ","),
@@ -130,14 +137,28 @@ def make_scope(a):
     if f.exists():
         old = json.loads(f.read_text(encoding="utf-8"))
         if {k: old.get(k) for k in ("id", "clip", "code", "epsg")} != {k: spec[k] for k in ("id", "clip", "code", "epsg")}:
-            raise SystemExit(f"{f} đã có với phạm vi khác: xoá thư mục {w} rồi chạy lại")
+            raise SystemExit(msg(f"{f} đã có với phạm vi khác: xoá thư mục {w} rồi chạy lại",
+                                 f"{f} already describes a different area: delete the folder {w}, then run again"))
     f.write_text(json.dumps(spec, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"Phạm vi {scope}: {reg['name']} ({reg['code']}) · {'cả tỉnh' if clip is None else f'khung {clip}'} · EPSG {spec['epsg']}", flush=True)
+    print(msg(f"Phạm vi {scope}: {reg['name']} ({reg['code']}) · {'cả tỉnh' if clip is None else f'khung {clip}'} · EPSG {spec['epsg']}",
+              f"Area {scope}: {nm_en} ({reg['code']}) · {'whole province' if clip is None else f'box {clip}'} · EPSG {spec['epsg']}"), flush=True)
     return scope, spec
 
 
+def take_lang(a):
+    """Remove --lang en|vi from the arguments and hand it to every step through IANDM_LANG."""
+    if "--lang" not in a:
+        return a
+    i = a.index("--lang")
+    lang = a[i + 1].lower() if i + 1 < len(a) else ""
+    if lang not in ("en", "vi"):
+        raise SystemExit("--lang: en | vi")
+    os.environ["IANDM_LANG"] = lang
+    return a[:i] + a[i + 2:]
+
+
 def main():
-    a = sys.argv[1:]
+    a = take_lang(sys.argv[1:])
     env = dict(os.environ)
     if "--tinh" in a or "--tam" in a:
         scope, spec = make_scope(a)
@@ -154,16 +175,17 @@ def main():
         r = subprocess.run([sys.executable, "-u", str(HERE / f"{step}.py"), scope] + (rest if step == "m4_pack" else []), env=env)
         timing[step] = round(time.perf_counter() - t, 1)
         if r.returncode:
-            print(f"Dừng ở {step} (mã {r.returncode})")
+            print(msg(f"Dừng ở {step} (mã {r.returncode})", f"Stopped at {step} (exit code {r.returncode})"))
             break
     w = DATA / "work" / scope
     (w / "run.json").write_text(json.dumps(timing, indent=1), encoding="utf-8")
-    print("Thời gian (s):", timing, "· tổng", round(time.perf_counter() - t0, 1))
+    print(msg("Thời gian (s):", "Time (s):"), timing, msg("· tổng", "· total"), round(time.perf_counter() - t0, 1))
     m4 = w / "m4.json"
     if not r.returncode and m4.exists():
         p = json.loads(m4.read_text(encoding="utf-8"))["path"]
-        print(f"Gói: {p}\nMở app: npm run dev → bấm vào vùng mới trên bản đồ (hoặc http://localhost:5178/?pack=/packs/"
-              f"{Path(p).parent.name}/{Path(p).name})")
+        url = f"http://localhost:5178/?pack=/packs/{Path(p).parent.name}/{Path(p).name}"
+        print(msg(f"Gói: {p}\nMở app: npm run dev → bấm vào vùng mới trên bản đồ (hoặc {url})",
+                  f"Pack: {p}\nOpen the app: npm run dev → click the new area on the map (or {url})"))
     sys.exit(r.returncode)
 
 

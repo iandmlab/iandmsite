@@ -11,14 +11,14 @@ sha256/byte từng file) → qua mới đổi tên thành <version>/; hỏng th�
 
 Chạy: py -3.12 pipeline/m4_pack.py core|full [--quarter 2026.Q4]
 """
-import gzip, hashlib, json, math, shutil, subprocess, sys, time
+import gzip, hashlib, json, math, shutil, subprocess, sys, time, warnings
 from datetime import date
 from pathlib import Path
 import shapely
 from shapely.geometry import shape
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import (DATA, ROOT, SCHEMA_VERSION, PIPELINE_VERSION, SOURCES, REGIONS, EPSG, ROAD_WIDTH, pack_version, region_spec, duck)  # noqa: E402
+from config import (DATA, ROOT, SCHEMA_VERSION, PIPELINE_VERSION, SOURCES, REGIONS, EPSG, ROAD_WIDTH, pack_version, region_spec, duck, msg)  # noqa: E402
 from m1_fetch import work, region  # noqa: E402
 
 ZMIN, ZMAX = 12, 15
@@ -51,6 +51,8 @@ def coverage(geom, epsg, wards=None):
     from shapely.geometry import mapping
     from shapely.ops import transform
     from pyproj import Transformer
+    # shapely 2.2 deprecates ops.transform (still valid with shapely>=2.0) and the warning prints a local path.
+    warnings.filterwarnings("ignore", message=r"The 'shapely\.ops\.transform\(\)' function is deprecated", category=DeprecationWarning)
     simp = shapely.set_precision(geom.simplify(0.00008, preserve_topology=True), 1e-7)
     km2 = transform(Transformer.from_crs(4326, epsg, always_xy=True).transform, geom).area / 1e6
     out = dict(coverage_wgs84=json.loads(json.dumps(mapping(simp))), coverage_km2=round(km2, 2))
@@ -138,7 +140,8 @@ def main(scope, quarter):
     reg = region_spec(scope); ver = pack_version(scope, quarter)
     final = DATA / "packs" / reg["id"] / ver
     if final.exists():
-        sys.exit(f"Gói {reg['id']} {ver} đã phát hành ({final}) — gói bất biến, không ghi đè. Đổi quý/hậu tố để ra bản mới.")
+        sys.exit(msg(f"Gói {reg['id']} {ver} đã phát hành ({final}) — gói bất biến, không ghi đè. Đổi quý/hậu tố để ra bản mới.",
+                     f"Pack {reg['id']} {ver} is already published ({final}): packs are never overwritten. Change the quarter or suffix to make a new one."))
     st = final.with_name(ver + ".staging")
     if st.exists():
         shutil.rmtree(st)
@@ -208,12 +211,13 @@ def main(scope, quarter):
     print(r.stdout.strip())
     if r.returncode != 0:
         print(r.stderr.strip())
-        sys.exit(f"KHÔNG phát hành: gói không qua kiểm (staging giữ ở {st})")
+        sys.exit(msg(f"KHÔNG phát hành: gói không qua kiểm (staging giữ ở {st})",
+                     f"NOT published: the pack failed the check (staging kept at {st})"))
     st.rename(final)
     timing["total_s"] = round(time.perf_counter() - t0, 1)
     size = {p.name: p.stat().st_size for p in final.iterdir()}
     (work(scope) / "m4.json").write_text(json.dumps(dict(version=ver, path=str(final), timing=timing, bytes=size, tiles=ntile), indent=1), encoding="utf-8")
-    print(f"M4 phát hành {reg['id']} {ver} → {final} · {sum(size.values()) / 1e6:.1f} MB "
+    print(msg("M4 phát hành", "M4 published") + f" {reg['id']} {ver} → {final} · {sum(size.values()) / 1e6:.1f} MB "
           f"({', '.join(f'{k} {v / 1e6:.1f}' for k, v in size.items())}) · {timing}")
 
 

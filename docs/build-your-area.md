@@ -6,10 +6,10 @@ The app ships with data for central Ho Chi Minh City only. When you click a plac
 
 ## 1. Install (once)
 
-You already have the app (Git + Node, see the [README](../README.md)). Building data also needs **Python 3.12**:
+You already have the app (Node.js; Git is optional, see the [README](../README.md)). Building data also needs **Python 3.12**:
 
-1. Install Python 3.12 from [python.org](https://www.python.org/downloads/) (Windows: tick *Add python.exe to PATH*).
-2. In the app folder:
+1. Install **Python 3.12**. The download button on python.org gives a newer version, so open the [Python 3.12.10 page](https://www.python.org/downloads/release/python-31210/) instead (the last 3.12 with an installer; later 3.12 releases are source only) and take *Windows installer (64-bit)* or the macOS installer. Windows: tick *Add python.exe to PATH*.
+2. Open a terminal in the app folder. If the app is running, this is a **second** terminal window: leave the first one open. Then install the libraries:
 
 ```
 py -3.12 -m pip install -r pipeline/requirements.txt
@@ -19,10 +19,10 @@ On macOS / Linux use `python3.12` instead of `py -3.12` everywhere on this page.
 
 ## 2. Build
 
-Pick one of these, in the app folder. In the app, *＋ Add another area* on the pick card (or a click outside every area) shows the `--tam` command for the map centre (or the clicked point), ready to copy.
+Pick one of these and run it in that terminal, in the app folder. In the app, *＋ Add another area* on the pick card (or a click outside every area) shows the `--tam` command for the map centre (or the clicked point), ready to copy.
 
 ```
-py -3.12 pipeline/run.py --tam 108.221,16.068          # the 0.1° cell (≈ 11 × 11 km) around a point: longitude,latitude
+py -3.12 pipeline/run.py --tam 108.221,16.068          # the 0.1° grid cell (≈ 11 × 11 km) that contains a point: longitude,latitude
 py -3.12 pipeline/run.py --tinh "Đà Nẵng" --o 0.1      # one 0.1° cell at the centre of a province
 py -3.12 pipeline/run.py --tinh "Đà Nẵng" --o 0.2      # 2 × 2 cells (≈ 22 × 22 km)
 py -3.12 pipeline/run.py --tinh "Đà Nẵng"              # the whole province (large: hours and gigabytes)
@@ -31,12 +31,19 @@ py -3.12 pipeline/run.py --tinh "Đà Nẵng"              # the whole province 
 - `--tam` is what the app card gives you: the point you clicked. The province is found from the point.
 - `--tinh` takes a province or city name with or without accents ("Da Nang", "Thành phố Đà Nẵng"). Names follow the 2025 reorganisation (34 provinces). A wrong name prints the full list.
 - `--o` is the size of the square in degrees, a multiple of 0.1.
+- **Site near the edge of its cell?** `--tam` builds the fixed grid cell the point falls in (cell edges lie on whole tenths of a degree: 108.2, 108.3 …), not a square centred on the point, so a site near an edge is cut off there. Add `--o 0.3` to build that cell and the ring of cells around it (9 cells ≈ 33 × 33 km, a much longer run). `--o 0.2` is smaller but only adds the cells to the east and north. If you already built the single cell, delete its folder in `data/packs/`: where areas overlap, the app opens the smallest one. Only the part inside the point's province is built.
 
 When it ends you see `gate: PASS …` and the folder of the new pack, for example `data/packs/vn-dn/v2026.Q4-e1082n160`.
 
 ## 3. Open it in the app
 
 Run `npm run dev` (or reload the page if it is already running). The new area appears on the map with an orange outline and its name, and in the row *Areas with data on this computer* on the pick card (*View ↗* zooms to it); click inside the outline and the app opens that pack. You can also open it directly: `http://localhost:5178/?pack=/packs/vn-dn/v2026.Q4-e1082n160`.
+
+The AI server (MCP) reads one pack at a time and does not switch by itself. To use this area there, set `IANDMSITE_PACK` to the full path of that version folder (the one with `manifest.json`): see [Use with AI](../README.md#use-with-ai-optional).
+
+## After updating the app
+
+Updating does not rebuild the areas you already built. When the [CHANGELOG](../CHANGELOG.md) says to rebuild them (the current one does), delete the old area's two folders, then run the same command again. For the example above they are `data/packs/vn-dn/v2026.Q4-e1082n160` and `data/work/vn-dn-e1082n160`. Keep `data/work/src/`: it holds the large downloads. If you updated by downloading the ZIP again, your areas are still in the old folder.
 
 ## Time and size (measured)
 
