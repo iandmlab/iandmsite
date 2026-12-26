@@ -15,11 +15,11 @@ const server = new McpServer(
   { name: "iandmsite", version: pkg.version },
   {
     instructions:
-      "I&M Site Analysis: sơ đồ phân tích khu đất ở Việt Nam từ dữ liệu mở (gói vùng chạy trên máy). Thứ tự: find_site → list_tiles → create_tile / describe_site; " +
+      "I&M Site Analysis: sơ đồ phân tích khu đất từ dữ liệu mở (gói vùng chạy trên máy: Việt Nam, hoặc nơi khác đã dựng gói). Thứ tự: find_site → list_tiles → create_tile / describe_site; " +
       "concept khối: set_proposal rồi create_tile với use_proposal. Mọi tấm do bộ lõi của app vẽ — không tự vẽ, không bịa số: " +
       "chỉ nói số có trong describe_site / create_tile, kèm mức tin (A/B/C/D/U). Khối AI đặt luôn là mức U. " +
       "Tìm theo tên đường thì tâm nằm trên tim đường, không phải lô đất — hỏi toạ độ lô trước khi đặt khối. Hướng gió = hướng gió THỔI TỪ đó tới. " +
-      "Site analysis diagrams for Vietnam from open data; tiles are drawn by the app's core, never by the model.",
+      "Site analysis diagrams from open data (Vietnam, or another area with a pack built on this machine); tiles are drawn by the app's core, never by the model.",
   },
 );
 
@@ -64,7 +64,7 @@ server.registerTool("find_site", {
 
 server.registerTool("list_tiles", {
   title: "Danh sách tấm",
-  description: "22 tấm của thư viện: id, tên VI/EN, trạng thái (data = có dữ liệu mở · conditional · no_open_data = VN không có dữ liệu mở, tấm chỉ ghi lý do), câu hỏi tấm trả lời, tham số chỉnh được và nghĩa từng tham số.",
+  description: "22 tấm của thư viện: id, tên VI/EN, trạng thái (data = có dữ liệu mở · conditional · no_open_data = VN không có dữ liệu mở, nước khác thì app chưa có nguồn, tấm chỉ ghi lý do), câu hỏi tấm trả lời, tham số chỉnh được và nghĩa từng tham số.",
   inputSchema: {}, annotations: RO,
 }, () => run(() => S.listTiles()));
 

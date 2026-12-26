@@ -20,7 +20,7 @@ from shapely import wkb
 from pyproj import Transformer
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import (EPSG, GCS, GOB_EPOCH, GOB_BAND_HEIGHT, WORK_CELL, ROAD_WIDTH, OPEN_METEO, WIND_YEARS, duck, msg)  # noqa: E402
+from config import (EPSG, GCS, GOB_EPOCH, GOB_BAND_HEIGHT, WORK_CELL, ROAD_WIDTH, OPEN_METEO, SEASONS_VN, WIND_YEARS, duck, msg, region_spec)  # noqa: E402
 from m1_fetch import work, region  # noqa: E402
 
 os.environ.setdefault("GDAL_DISABLE_READDIR_ON_OPEN", "EMPTY_DIR")
@@ -215,19 +215,21 @@ def wind(scope, geom, log):
                 p = c.intersection(geom).representative_point()
                 pts.append((round(p.x, 3), round(p.y, 3)))
     dirs = 16; bins = [0, 2, 4, 6, 8, 1e9]
+    spec = region_spec(scope)                      # ô ngoài Việt Nam: múi giờ và nhóm tháng của nơi đó
+    zone, seasons = spec.get("timezone", "Asia/Bangkok"), spec.get("seasons", SEASONS_VN)
     out = []
     for lon, lat in pts:
         t = time.perf_counter()
         r = requests.get(OPEN_METEO, params=dict(latitude=lat, longitude=lon, start_date=f"{WIND_YEARS[0]}-01-01",
                                                   end_date=f"{WIND_YEARS[1]}-12-31", hourly="wind_speed_10m,wind_direction_10m",
-                                                  wind_speed_unit="ms", timezone="Asia/Bangkok"), timeout=300)
+                                                  wind_speed_unit="ms", timezone=zone), timeout=300)
         r.raise_for_status(); h = r.json()["hourly"]
         sp = np.array([x if x is not None else np.nan for x in h["wind_speed_10m"]], float)
         di = np.array([x if x is not None else np.nan for x in h["wind_direction_10m"]], float)
         mo = np.array([int(x[5:7]) for x in h["time"]])
         ok = np.isfinite(sp) & np.isfinite(di)
         roses = {}
-        for name, months in (("year", range(1, 13)), ("dry", (12, 1, 2, 3, 4)), ("wet", range(5, 12))):
+        for name, months in (("year", range(1, 13)), ("dry", seasons["dry"]), ("wet", seasons["wet"])):
             m = ok & np.isin(mo, list(months))
             calm = m & (sp < 0.5)
             mm = m & ~calm
@@ -242,7 +244,7 @@ def wind(scope, geom, log):
         print(msg("M2 gió", "M2 wind") + f" {lon},{lat}: {time.perf_counter() - t:.0f}s", flush=True)
     doc = dict(source="era5-open-meteo", years=list(WIND_YEARS), height_m=10, directions=dirs,
                direction_convention="from, clockwise from north, sector 0 centred on N",
-               speed_bins_ms=bins[:-1], calm_below_ms=0.5, seasons=dict(dry=[12, 1, 2, 3, 4], wet=list(range(5, 12))),
+               speed_bins_ms=bins[:-1], calm_below_ms=0.5, seasons=seasons,
                points=out)
     f.write_text(json.dumps(doc), encoding="utf-8")
     log["wind_points"] = len(out)

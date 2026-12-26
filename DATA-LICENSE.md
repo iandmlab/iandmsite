@@ -33,7 +33,7 @@ Each pack's `manifest.json` lists its sources, licences and attribution strings,
 - **Sheets and models** you make (SVG, PNG, PDF, `.3dm`) are *produced works*: use them freely, keep the attribution line.
 - **Site files and packs** (`site.json`, `*.parquet`, `manifest.json`) are *derived databases*. If you share them publicly, share them under ODbL 1.0 and keep the attributions.
 - The CC BY and Copernicus layers stay under their own licences inside a pack; ODbL does not replace them.
-- The app's background map is [OpenFreeMap](https://openfreemap.org) (© OpenMapTiles, data © OpenStreetMap contributors); it is shown in the app only and is not part of any pack or output.
+- The app's background map is [OpenFreeMap](https://openfreemap.org) (© OpenMapTiles, data © OpenStreetMap contributors); it is shown in the app only, with some labels and lines hidden (`app/basemap.ts`), and is not part of any pack or output.
 - Building a pack calls the free Open-Meteo API. Check [Open-Meteo's terms](https://open-meteo.com/en/terms) before you build packs for commercial work.
 
 ---

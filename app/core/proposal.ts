@@ -8,8 +8,15 @@ import { centroid } from "./parts.ts";
 import { frameOf, inside } from "./frame.ts";
 
 type Pt = [number, number];
-/** Vietnam clock = UTC+7 (no daylight saving). */
+/** Vietnam clock = UTC+7 (no daylight saving): sites without `place`. */
 export const TZ_MIN = 420;
+/** Clock of the site in minutes from UTC: standard time of its time zone, never daylight saving. */
+export const clockOf = (site: any): number => site.place?.utc_offset_min ?? TZ_MIN;
+/** "UTC+7", "UTC+5:30". */
+export const utcLabel = (site: any): string => {
+  const m = clockOf(site), a = Math.abs(m);
+  return `UTC${m < 0 ? "−" : "+"}${Math.floor(a / 60)}${a % 60 ? `:${String(a % 60).padStart(2, "0")}` : ""}`;
+};
 /** Sun hours number of the Site overview: mean over open ground within this distance outside the boundary. */
 export const RING_M = 60;
 
@@ -128,10 +135,10 @@ export function applyProposal(site: any, p: any): any {
 
 // ---------- shadows at a clock time ----------
 export type SunAt = { alt: number; az: number; vec: Pt };
-/** Sun at a Vietnam clock time (minutes after midnight) on MM-DD; vec = ground shadow offset per metre of height (grid x east, y north). */
+/** Sun at a clock time of the place (minutes after midnight, standard time) on MM-DD; vec = ground shadow offset per metre of height (grid x east, y north). */
 export function sunAt(site: any, md: string, clockMin: number): SunAt {
   const { lat, lon } = site.anchor.center;
-  const s = sunPos(lat, lon, md, clockMin - TZ_MIN);
+  const s = sunPos(lat, lon, md, clockMin - clockOf(site));
   const a = (s.az - convergence(site.anchor.crs?.epsg ?? 0, lat, lon)) * rad;
   const L = s.alt > 0 ? 1 / Math.tan(s.alt * rad) : 0;
   return { alt: s.alt, az: s.az, vec: [-Math.sin(a) * L, -Math.cos(a) * L] };

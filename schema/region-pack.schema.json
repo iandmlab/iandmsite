@@ -86,7 +86,19 @@
       },
       "additionalProperties": false
     },
-    "notes": { "type": "string" }
+    "notes": { "type": "string" },
+    "analysis": {
+      "description": "Only packs built outside Vietnam (run.py --tam): the area is a square of grid cells, not a province. country = ISO 3166-1; timezone = IANA name; utc_offset_min = its standard time in minutes from UTC (no daylight saving). Absent = Vietnam, UTC+7.",
+      "type": "object",
+      "required": ["scope_kind", "country", "timezone", "utc_offset_min"],
+      "properties": {
+        "scope_kind": { "const": "box" },
+        "country": { "type": "string", "pattern": "^[A-Z]{2}$" },
+        "timezone": { "type": "string", "minLength": 1 },
+        "utc_offset_min": { "type": "integer", "minimum": -720, "maximum": 840 }
+      },
+      "additionalProperties": false
+    }
   },
   "additionalProperties": false,
 

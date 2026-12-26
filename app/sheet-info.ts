@@ -2,6 +2,7 @@
 // Numbers come from the same Shared core helpers the tile draws with (framed, unionAreaInDisc, lengthInDisc, wind roses),
 // so the panel and the tile never disagree (A3). UI only — nothing here changes a tile.
 import { context } from "./core/chrome.ts";
+import { T } from "./core/i18n.ts";
 import { framed, isFilled, lengthInDisc, unionAreaInDisc } from "./core/parts.ts";
 import { int, pct, n, touchesDisc } from "./core/svg.ts";
 import { STYLES, type TileId, type Params } from "./core/index.ts";
@@ -59,13 +60,17 @@ export const QUESTION_EN: Record<TileId, string> = {
   zoning: "", special: "", cadastral: "", plot: "",
 };
 export const question = (id: TileId, lang: Lang) => (lang === "en" ? QUESTION_EN : QUESTION)[id];
-/** No open data in VN (Q21): what to use instead. */
+/** No open data in VN (Q21): what to use instead. Vietnamese offices: elsewhere use nodataHow. */
 export const NODATA_HOW: Partial<Record<TileId, string>> = {
   zoning: "Quy hoạch phân khu 1/2000 — xin ở Sở QH-KT hoặc tra cổng thông tin quy hoạch TP, vẽ tay lên tấm Nhà.",
   special: "Khu bảo tồn / di sản / an ninh — theo quyết định công nhận của TP; đánh dấu tay.",
   cadastral: "Bản đồ địa chính — văn phòng đăng ký đất đai; không có bản mở.",
   plot: "Diện tích lô — cần địa chính; tạm đo lô trên ảnh vệ tinh.",
 };
+
+/** What to use instead, for the country of the site: outside Vietnam the general advice printed on the sheet. */
+export const nodataHow = (site: any, id: TileId): string | undefined =>
+  site?.place && NODATA_HOW[id] ? (T.vi as any)[`${id}.alt`].join(" ") : NODATA_HOW[id];
 
 const C16 = ["B", "BĐB", "ĐB", "ĐĐB", "Đ", "ĐĐN", "ĐN", "NĐN", "N", "NTN", "TN", "TTN", "T", "TTB", "TB", "BTB"];
 const C16_EN = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];

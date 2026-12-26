@@ -14,6 +14,7 @@ Manifest của một gói vùng bất biến (`data/packs/<vùng>/<phiên bản>
 | `confidence` | tỉ lệ nhà A/B/C (D nếu công cụ ước) trên toàn gói; tổng = total, ratio = count/total (điểm kiểm B2) |
 | `building_merge` | số nhà trước/sau khi bù Open Buildings, số trùng bị loại (điểm kiểm B4) |
 | `gazetteer` | chỉ mục tên đường / địa danh để tìm kiếm |
+| `analysis` (chỉ gói ngoài Việt Nam) | `scope_kind = box` (vùng là ô vuông, không theo tỉnh), `country` (ISO 3166-1), `timezone` (tên IANA), `utc_offset_min` = phút lệch UTC theo **giờ chuẩn**, không tính giờ mùa hè. Không có trường này = Việt Nam, UTC+7. Ở gói này `dry` / `wet` trong `wind.json` là hai nửa năm (tháng 11–4, 5–10), không phải mùa khô / mưa |
 | `extent` | `bbox_wgs84` [tây, nam, đông, bắc], `epsg` (UTM dùng cho toạ độ mét); tuỳ chọn `coverage_wgs84` = **ranh thật của vùng có dữ liệu** (GeoJSON Polygon / MultiPolygon, rút gọn ≈ 9 m), `coverage_km2`, `coverage_wards` (số phường ghép). Ranh phải nằm trong bbox (luật ngữ nghĩa). App và MCP chỉ nhận tâm khu đất **trong ranh**; gói không có ranh thì dùng bbox |
 
 ## 2 · Site context model — `site-context.schema.json`
@@ -23,6 +24,7 @@ Mọi thứ biết về một khu đất, cắt từ Region pack quanh một tâ
 |---|---|
 | `anchor` | tâm lat/lon + EPSG + toạ độ gốc → đổi mét cục bộ về bản đồ |
 | `frame` | khung `circle` / `square` (R = nửa cạnh) / `rect` / `polygon` (ranh User vẽ, mức U) + vùng đệm |
+| `place` (chỉ khu ngoài Việt Nam) | `country`, `timezone`, `utc_offset_min` chép từ `analysis` của gói; tấm bóng đổ, hoa gió và bốn tấm không có dữ liệu đọc trường này |
 | `buildings[]` | footprint, diện tích, chiều cao (null = không có số), bậc 1–5 theo tầng, mức tin A/B/C/D, nguồn footprint + nguồn chiều cao + cách lấy, `in_frame` |
 | `roads[]` | cấp OSM/Overture (`class`), `level` 1–5 dùng cho nhãn/nét, tên (null nếu không có) |
 | `green[]`, `water[]` | đa giác + loại |

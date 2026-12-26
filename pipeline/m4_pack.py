@@ -183,6 +183,7 @@ def main(scope, quarter):
         commit = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
     except OSError:
         commit = ""
+    bound = "ranh Overture divisions" if reg.get("kind") != "box" else "ô vuông ngoài Việt Nam, không theo ranh tỉnh; Overture"
     man = dict(kind="region-pack", schema_version=SCHEMA_VERSION, id=reg["id"], version=ver, status="release", name=reg["name"],
                built_at=date.today().isoformat(), pipeline=dict(version=PIPELINE_VERSION, **({"commit": commit} if commit else {})),
                extent=dict(bbox_wgs84=[round(w_, 5), round(s_, 5), round(e_, 5), round(n_, 5)], epsg=EPSG,
@@ -199,12 +200,14 @@ def main(scope, quarter):
                confidence=dict(scope="buildings", total=tot, A=share("A"), B=share("B"), C=share("C")),
                gazetteer=dict(path="gazetteer.json", entries=len(gz)),
                building_merge=dict(before=bb["valid"], added=0, duplicates_dropped=bb["duplicates_dropped"], after=tot),
-               notes=(f"Phạm vi: {reg['name']['vi']} (ranh Overture divisions {props['release']}). "
+               notes=(f"Phạm vi: {reg['name']['vi']} ({bound} {props['release']}). "
                       f"M1 tải {sum(fetch['totals'].values())} phần tử theo ô {fetch['fetch_cell_deg']}°; M3 bỏ {bb['dropped_small']} footprint < 2 m², "
                       f"{bb['dropped_underground']} nhà ngầm (trước 'before'), {bb['duplicates_dropped']} trùng. Bù nhà: Overture đã gộp OSM + Microsoft + "
                       f"Google Open Buildings ({', '.join(f'{k} {v}' for k, v in bb['by_footprint_dataset'].items())}), pipeline không thêm (added 0). "
                       f"Bề rộng đường: width_rules Overture nếu có, còn lại giả định theo cấp ({json.dumps(ROAD_WIDTH)}), mức tin C. "
                       f"Vector tile z{ZMIN}–{ZMAX}: {ntile} ô. " + layers_note(work(scope))))
+    if reg.get("kind") == "box":                   # chỉ gói ngoài Việt Nam; gói Việt Nam không có trường này
+        man["analysis"] = dict(scope_kind="box", country=reg["country"], timezone=reg["timezone"], utc_offset_min=reg["utc_offset_min"])
     (st / "manifest.json").write_text(json.dumps(man, ensure_ascii=False, indent=2), encoding="utf-8")
 
     # ---- cổng: Schema + file ----

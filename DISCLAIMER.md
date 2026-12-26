@@ -1,6 +1,6 @@
 # Tuyên bố miễn trừ trách nhiệm · Disclaimer
 
-Phiên bản / Version: 05.12.2026.
+Phiên bản / Version: 26.12.2026.
 
 Bản tiếng Việt là bản chính; bản tiếng Anh để tham khảo.
 
@@ -12,7 +12,7 @@ Bản tiếng Việt là bản chính; bản tiếng Anh để tham khảo.
 
 **2. Không phải bản đồ, không phải sản phẩm đo đạc.** Các tấm phân tích, khối 3D và số liệu do phần mềm tạo ra là **sơ đồ phân tích** dựng từ dữ liệu mở đã công khai trên thế giới. Chúng không phải bản đồ địa hình, bản đồ địa chính, bản đồ hành chính hay sản phẩm đo đạc và bản đồ theo pháp luật Việt Nam. Phần mềm không tự đo đạc, không thu thập dữ liệu mới. Kết quả **không thể hiện và không dùng để xác định** biên giới quốc gia, chủ quyền, địa giới hành chính, ranh thửa đất hay quyền sử dụng đất.
 
-**3. Chủ quyền.** Đặng Văn Dũng tôn trọng chủ quyền, quyền chủ quyền và quyền tài phán của Việt Nam, bao gồm quần đảo Hoàng Sa và quần đảo Trường Sa. Phần mềm giới hạn vùng xem bản đồ trong phạm vi gói dữ liệu đang dùng, không cho thu nhỏ ra cấp quốc gia, và **không dựng dữ liệu, không cắt khu đất ở phía đông kinh tuyến 109,5°E** (vùng biển, đảo xa bờ). Bản đồ nền dùng để chọn vị trí do bên thứ ba cung cấp (OpenFreeMap, dữ liệu © OpenStreetMap contributors). Tên gọi, nhãn và ranh giới trên bản đồ nền đó **không phản ánh quan điểm** của Đặng Văn Dũng.
+**3. Chủ quyền.** Đặng Văn Dũng tôn trọng chủ quyền, quyền chủ quyền và quyền tài phán của Việt Nam. **Quần đảo Hoàng Sa và quần đảo Trường Sa là của Việt Nam**; bản đồ chọn vị trí của phần mềm ghi rõ như vậy. Phần mềm **không dựng dữ liệu, không cắt khu đất ở phía đông kinh tuyến 109,5°E** (vùng biển, đảo xa bờ). Bản đồ nền dùng để chọn vị trí hiện toàn thế giới và do bên thứ ba cung cấp (OpenFreeMap, dữ liệu © OpenStreetMap contributors). Trước khi hiện, phần mềm bỏ tên biển, đường biên trên biển, đường biên có tranh chấp, và bỏ mọi nhãn, mọi đường biên của bên thứ ba ở vùng khơi Biển Đông, rồi tự ghi tên quần đảo Hoàng Sa (Việt Nam) và quần đảo Trường Sa (Việt Nam). Dữ liệu của bên thứ ba thay đổi nên có thể còn sót. Tên gọi, nhãn và ranh giới của bên thứ ba còn lại trên bản đồ nền **không phản ánh quan điểm** của Đặng Văn Dũng.
 
 **4. Dữ liệu và độ chính xác — hạn chế đã biết.** Mỗi tấm ghi nguồn, giấy phép và mức tin cậy (A / B / C). Các hạn chế đã biết gồm:
 - Chiều cao nhà phần lớn **ước tính từ ảnh vệ tinh** (Google Open Buildings 2.5D, năm 2023), không phải đo thực địa. Ở khu lõi TP.HCM khoảng 35 % số nhà ở mức tin C (nhà nhỏ hơn 30 m² hoặc không có số chiều cao).
@@ -41,7 +41,7 @@ Bản tiếng Việt là bản chính; bản tiếng Anh để tham khảo.
 
 **2. Not a map, not a surveying product.** The analysis sheets, 3D massing and figures produced by the software are **analytical diagrams** built from openly published global datasets. They are not topographic, cadastral or administrative maps, nor surveying and mapping products under Vietnamese law. The software performs no surveying and collects no new data. Its output **does not depict and must not be used to determine** national borders, sovereignty, administrative boundaries, land parcels or land-use rights.
 
-**3. Sovereignty.** Đặng Văn Dũng respects the sovereignty, sovereign rights and jurisdiction of Viet Nam, including over the Hoang Sa (Paracel) and Truong Sa (Spratly) archipelagos. The software restricts the map view to the extent of the loaded data pack, does not allow zooming out to country level, and **neither builds data nor cuts sites east of 109.5°E** (offshore seas and islands). The location-picking basemap is provided by a third party (OpenFreeMap, data © OpenStreetMap contributors); names, labels and boundaries on that basemap **do not reflect the views** of Đặng Văn Dũng.
+**3. Sovereignty.** Đặng Văn Dũng respects the sovereignty, sovereign rights and jurisdiction of Viet Nam. **The Hoang Sa (Paracel) and Truong Sa (Spratly) archipelagos belong to Viet Nam**, and the location-picking map of the software says so. The software **neither builds data nor cuts sites east of 109.5°E** (offshore seas and islands). The location-picking basemap covers the whole world and is provided by a third party (OpenFreeMap, data © OpenStreetMap contributors). Before showing it, the software removes sea names, maritime borders and disputed borders, and removes every third-party label and border in the offshore East Sea, then labels the Hoang Sa Archipelago (Viet Nam) and the Truong Sa Archipelago (Viet Nam) itself. Third-party data changes, so some may remain. The third-party names, labels and boundaries left on the basemap **do not reflect the views** of Đặng Văn Dũng.
 
 **4. Data and accuracy — known limitations.** Every sheet states its sources, licences and confidence level (A / B / C). Known limitations:
 - Building heights are mostly **estimated from satellite imagery** (Google Open Buildings 2.5D, 2023), not field-measured. In central Ho Chi Minh City about 35 % of buildings are confidence C (under 30 m² or without height).

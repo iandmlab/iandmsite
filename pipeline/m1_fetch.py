@@ -88,6 +88,13 @@ def region_tinh(scope, con, f):
     """Phạm vi tỉnh (run.py --tinh / --tam, spec ở work/<scope>/scope.json): ranh tỉnh Overture divisions (đất liền, mã
     ISO 3166-2) ∩ khung ô (nếu dựng một phần) · phường / xã chạm phạm vi để M3 đếm độ phủ."""
     spec = region_spec(scope)
+    if spec.get("kind") == "box":                  # ô ngoài Việt Nam (run.py box_scope): vùng = khung ô, không có phường
+        props = dict(source="box", region=spec["region"], code=spec["code"], clip=spec["clip"], wards_total=0,
+                     release=config.OVERTURE_RELEASE, fetch_s=0.0)
+        geom = clip_east(box(*spec["clip"]), props)
+        f.write_text(json.dumps(dict(type="Feature", properties=props, geometry=mapping(geom)), ensure_ascii=False), encoding="utf-8")
+        (work(scope) / "wards.geojson").write_text(json.dumps(dict(type="FeatureCollection", features=[])), encoding="utf-8")
+        return geom, props
     t = time.perf_counter()
     rows = con.execute(f"""SELECT ST_AsWKB(geometry) FROM read_parquet('{config.OVERTURE}/theme=divisions/type=division_area/*', hive_partitioning=1)
         WHERE country = 'VN' AND subtype = 'region' AND class = 'land' AND region = '{spec['code']}'""").fetchall()

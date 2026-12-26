@@ -19,7 +19,7 @@ On macOS / Linux use `python3.12` instead of `py -3.12` everywhere on this page.
 
 ## 2. Build
 
-Pick one of these and run it in that terminal, in the app folder. In the app, *＋ Add another area* on the pick card (or a click outside every area) shows the `--tam` command for the map centre (or the clicked point), ready to copy.
+Pick one of these and run it in that terminal, in the app folder. In the app, *＋ Add another area* on the pick card (or a click outside every area) shows the `--tam` command for the map centre (or the clicked point), ready to copy. The map covers the whole world; where the app cannot build data, the card says so and shows no command.
 
 ```
 py -3.12 pipeline/run.py --tam 108.221,16.068          # the 0.1° grid cell (≈ 11 × 11 km) that contains a point: longitude,latitude
@@ -29,9 +29,10 @@ py -3.12 pipeline/run.py --tinh "Đà Nẵng"              # the whole province 
 ```
 
 - `--tam` is what the app card gives you: the point you clicked. The province is found from the point.
+- **Outside Vietnam** only `--tam` works, for points on land in the northern hemisphere from 0.1° E to 109.5° E: `--tam 100.489,13.744` builds the cell in Bangkok that contains Wat Arun, as `data/packs/th/v2026.Q4-e1004n137`. The whole square is built, not cut to a border.
 - `--tinh` takes a province or city name with or without accents ("Da Nang", "Thành phố Đà Nẵng"). Names follow the 2025 reorganisation (34 provinces). A wrong name prints the full list.
 - `--o` is the size of the square in degrees, a multiple of 0.1.
-- **Site near the edge of its cell?** `--tam` builds the fixed grid cell the point falls in (cell edges lie on whole tenths of a degree: 108.2, 108.3 …), not a square centred on the point, so a site near an edge is cut off there. Add `--o 0.3` to build that cell and the ring of cells around it (9 cells ≈ 33 × 33 km, a much longer run). `--o 0.2` is smaller but only adds the cells to the east and north. If you already built the single cell, delete its folder in `data/packs/`: where areas overlap, the app opens the smallest one. Only the part inside the point's province is built.
+- **Site near the edge of its cell?** `--tam` builds the fixed grid cell the point falls in (cell edges lie on whole tenths of a degree: 108.2, 108.3 …), not a square centred on the point, so a site near an edge is cut off there. Add `--o 0.3` to build that cell and the ring of cells around it (9 cells ≈ 33 × 33 km, a much longer run). `--o 0.2` is smaller but only adds the cells to the east and north. If you already built the single cell, delete its folder in `data/packs/`: where areas overlap, the app opens the smallest one. In Vietnam, only the part inside the point's province is built.
 
 When it ends you see `gate: PASS …` and the folder of the new pack, for example `data/packs/vn-dn/v2026.Q4-e1082n160`.
 
@@ -68,7 +69,7 @@ A second cell close by is faster: the raster tiles (canopy height covers ≈ 78 
 
 | Step | Does | Kept in |
 |---|---|---|
-| M1 fetch | province boundary, then buildings, roads, green, water, places, land use for each 0.1° cell from Overture Maps; canopy-height and terrain rasters | `data/work/<scope>/m1`, `data/work/src` |
+| M1 fetch | province boundary (outside Vietnam: the square), then buildings, roads, green, water, places, land use for each 0.1° cell from Overture Maps; canopy-height and terrain rasters | `data/work/<scope>/m1`, `data/work/src` |
 | M2 merge | building heights estimated from Google Open Buildings 2.5D where Overture has none; road widths; wind roses (ERA5, 10 years) | `m2` |
 | M3 check | repairs and de-duplicates footprints, sets the confidence level of every height; buildings with no height in any source are flagged *may be gone* (Microsoft footprint, nothing seen by Google in 2023) or filled in at confidence C | `m3` |
 | M3b layers | building use, public facilities, trees, terrain | `m3` |
@@ -83,6 +84,8 @@ An interrupted run continues where it stopped: run the same command again. A pac
 - **Heights estimated from Google Open Buildings 2.5D stop at 2023.** Newer buildings have no estimate.
 - **Filled-in heights are placeholders.** Where no source has a number, footprints of 600 m² and up take *at least* the Copernicus GLO-30 surface above the ground around them (on a steep slope this includes the slope), the rest take 5 m. Sun, shadow and density use them; every sheet says how many.
 - **Tree canopy** (Meta & WRI, 1 m) comes from imagery of 2016 onwards; **terrain** is Copernicus GLO-30, a 30 m surface model that includes buildings and trees (ground level is estimated).
+- **Outside Vietnam, heights depend on the place.** Google Open Buildings 2.5D covers Africa, South and South-East Asia and Latin America, with gaps. Where it has no reading (Europe, for example), nothing is filled in: a building with no height in Overture stays empty.
+- **Outside Vietnam, the clock and the seasons change.** The Shadows sheet uses the standard time of the place all year, never daylight saving, and says so. The Wind rose sheet offers November to April and May to October instead of Vietnam's dry and wet season. Zoning, Special districts, Cadastral and Plot size have no source outside Vietnam.
 - **Wind** is ERA5 on a 0.25° grid (≈ 28 km): one rose stands for a whole district.
 - **Landmarks** in the search box are hand-picked for Ho Chi Minh City only; elsewhere search finds road names.
 - **East of 109.5° E** (offshore islands) is refused, as everywhere in the app.

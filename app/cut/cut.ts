@@ -160,6 +160,10 @@ export function eastOfLimit(lat: number, lon: number, r: number): boolean {
   return lon + d > EAST_LIMIT_LON;
 }
 
+/** False where pipeline/run.py refuses to build the 0.1° cell of a point: east of EAST_LIMIT_LON, or a cell touching the equator
+ *  or the prime meridian and beyond (box_scope). Sea is not checked here: the command says so. */
+export const canBuild = (lon: number, lat: number) => lon >= 0.1 && lat >= 0.1 && lon < EAST_LIMIT_LON;
+
 /** Square |x|, |y| ≤ h as shapely.box(-h, -h, h, h) builds it (same vertex order, so GEOS cuts the same way). */
 export const squareRing = (h: number): Geom => ({ type: "Polygon", coordinates: [[[h, -h], [h, h], [-h, h], [-h, -h], [h, -h]]] } as Geom);
 
@@ -330,6 +334,8 @@ export async function cutSite(src: PackSource, geos: Geos, o: CutOptions): Promi
       anchor: { center: { lat, lon }, crs: { epsg, origin: [pyRound(ox, 2), pyRound(oy, 2)] }, units: "m" },
       frame: { shape: square ? "square" : "circle", radius_m: r, buffer_m: pyRound(r * BUFFER, 2) },
       region_pack: { id: man.id, version: man.version },
+      // only packs built outside Vietnam carry it: country and clock of the place
+      ...(man.analysis ? { place: { country: man.analysis.country, timezone: man.analysis.timezone, utc_offset_min: man.analysis.utc_offset_min } } : {}),
       sources: man.sources.filter((s: any) => SITE_SOURCES.has(s.id) && (s.id !== "era5-open-meteo" || wind)
         && (s.id !== "meta-canopy-height" || trees) && (s.id !== "copernicus-dem-glo30" || terrain || buildings.some((b) => b.height_source === s.id))),
       buildings, roads, green, water, ...(road_area ? { road_area } : {}), landmarks, ...(wind ? { wind } : {}),

@@ -117,6 +117,11 @@ export const tf = (k: string, en: boolean, v: Record<string, string | number> = 
 // Card "No data for this area yet" on the pick screen (B10 session 7): a point outside every pack on this machine.
 Object.assign(UI, {
   nd_t: ["Khu này chưa có dữ liệu", "No data for this area yet"],
+  nd_t_no: ["Ngoài vùng hỗ trợ", "Outside the supported area"],
+  nd_no: ["App không dựng được dữ liệu ở điểm này. Vùng dựng được: đất liền và đảo ven bờ ở bán cầu Bắc, từ 0,1°E tới 109,5°E.",
+    "The app cannot build data at this point. It builds land and near-shore islands in the northern hemisphere, from 0.1°E to 109.5°E."],
+  nd_no_add: ["Tâm bản đồ đang ở ngoài vùng hỗ trợ. Dời bản đồ tới khu cần thêm: đất liền và đảo ven bờ ở bán cầu Bắc, từ 0,1°E tới 109,5°E.",
+    "The map centre is outside the supported area. Move the map to the area you need: land and near-shore islands in the northern hemisphere, from 0.1°E to 109.5°E."],
   nd_1: ["Lần đầu: cài Python 3.12 và thư viện (xem hướng dẫn).", "First time: install Python 3.12 and the libraries (see the guide)."],
   nd_2: ["Trong thư mục app, chạy:", "In the app folder, run:"],
   nd_3: ["Tải lại trang, vùng mới hiện trên bản đồ.", "Reload the page; the new area shows on the map."],
@@ -130,7 +135,7 @@ Object.assign(UI, {
   cov_view: ["Xem", "View"],
   cov_add: ["Thêm vùng khác", "Add another area"],
   nd_t_add: ["Thêm vùng khác", "Add another area"],
-  nd_tinh: ["Hoặc cả một tỉnh:", "Or a whole province:"],
+  nd_tinh: ["Hoặc cả một tỉnh ở Việt Nam:", "Or a whole province of Vietnam:"],
   nd_tinh_ph: ["<tên tỉnh>", "<province name>"],
 } satisfies Record<string, [string, string]>);
 Object.assign(MSG, {

@@ -6,11 +6,12 @@
 // is set, then follow the user's last choice (localStorage). Logic unchanged: M6 cut (app/cut) → Shared core renderTile.
 import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { renderTile, export3dm, TILES, TILE_INFO, type TileId, type Params } from "./core/index.ts";
+import { renderTile, export3dm, TILES, TILE_INFO, windSeason, type TileId, type Params } from "./core/index.ts";
 import { T as TXT } from "./core/i18n.ts";
 import { RISE_DEFAULT } from "./core/tiles/rise.ts";
 import { zipStore } from "./zip.ts";
-import { cutSite, EAST_LIMIT_LON } from "./cut/cut.ts";
+import { canBuild, cutSite } from "./cut/cut.ts";
+import { islandLayers, loadStyle } from "./basemap.ts";
 import { urlSource } from "./cut/http.ts";
 import { CHIPS, hitName, indexGazetteer, insideExtent, ll, pointName, roundPoint, searchGazetteer, siteIdOf } from "./cut/pick.ts";
 import type { Geos } from "./cut/geos.ts";
@@ -93,14 +94,14 @@ const HOME: [number, number] = inBox(man.extent.bbox_wgs84, 106.698, 10.7725) ? 
 /** Place name after the site name: "TP.HCM" for the HCMC packs, else the pack name up to ":" ("Đà Nẵng: ô 0,1° …"). */
 const city = () => (man.id === "vn-hcm" ? W("city") : man.name[state.lang].split(/:| \(| —/)[0]);
 
-// ---------- map (OpenFreeMap bright): picker, then the stage under the workbench ----------
+// ---------- map (OpenFreeMap bright, filtered by basemap.ts): picker, then the stage under the workbench ----------
 // Attribution is our own line (.legal, bottom right) so it reads in dark mode too.
 const map = new maplibregl.Map({
   container: "map",
-  style: "https://tiles.openfreemap.org/styles/bright",
+  style: await loadStyle(),
   center: HOME, zoom: 14.5,
-  // the whole country west of the hard limit: a click anywhere either opens a pack or explains how to build one
-  maxBounds: [101.5, 7.6, EAST_LIMIT_LON, 23.8], minZoom: 5, maxZoom: 18.5,
+  // the whole world: a click opens a pack, explains how to build one, or says the point is outside the supported area
+  minZoom: 2, maxZoom: 18.5,
   attributionControl: false, maxPitch: 60,
   canvasContextAttributes: { preserveDrawingBuffer: true },
 } as any);
@@ -159,6 +160,11 @@ function paintCov() {
   map.setPaintProperty("cov-lab", "text-color", dark ? "#ffd3bf" : "#b8401f");
   map.setPaintProperty("cov-lab", "text-halo-color", dark ? "#141416" : "#ffffff");
   (map.getSource("cov-pt") as any).setData(labData());
+  for (const l of islandLayers(state.lang, !!map.getSource("openmaptiles"))) {
+    map.setLayoutProperty(l.id, "text-field", l.layout["text-field"]);
+    map.setPaintProperty(l.id, "text-color", dark ? "#efece6" : "#2b2b2b");
+    map.setPaintProperty(l.id, "text-halo-color", dark ? "#141416" : "#ffffff");
+  }
 }
 map.on("load", () => {
   map.addSource("cov", { type: "geojson", data: covData() as any });
@@ -170,6 +176,7 @@ map.on("load", () => {
   map.addLayer({ id: "cov-lab", type: "symbol", source: "cov-pt", maxzoom: 15,
     layout: { "text-field": ["get", "t"], "text-size": 13, "text-font": ["Noto Sans Bold"], "text-max-width": 14, "text-anchor": "top", "text-offset": [0, 0.6] },
     paint: { "text-color": "#ffd3bf", "text-halo-color": "#141416", "text-halo-width": 1.6 } });
+  for (const l of islandLayers(state.lang, !!map.getSource("openmaptiles"))) map.addLayer({ ...l, paint: { "text-halo-width": 1.4 } });
   paintCov();
   map.addLayer({ id: "site-fill", type: "fill", source: "site", paint: { "fill-color": "#ff7a50", "fill-opacity": 0.18 } });
   map.addLayer({ id: "site-ring", type: "line", source: "site", paint: { "line-color": "#e4572e", "line-width": 2.5, "line-dasharray": [2, 1.5] } });
@@ -206,8 +213,8 @@ function drawRing(lon = state.point?.lon ?? ndAt?.[0], lat = state.point?.lat ??
   s.setData({ type: "Feature", properties: {}, geometry: (state.frame === "square" ? square : circle)(lon, lat, state.r) } as any);
 }
 marker.on("drag", () => { const p = marker.getLngLat(); drawRing(p.lng, p.lat); });
-marker.on("dragend", () => { const p = marker.getLngLat(); pick(p.lng, p.lat); });
-map.on("click", (e) => pick(e.lngLat.lng, e.lngLat.lat));
+marker.on("dragend", () => { const p = marker.getLngLat().wrap(); pick(p.lng, p.lat); });
+map.on("click", (e) => { const p = e.lngLat.wrap(); pick(p.lng, p.lat); });
 
 function pick(lon: number, lat: number, name?: { vi: string; en: string }) {
   if (!inside(lon, lat)) {
@@ -262,10 +269,12 @@ function addArea() {
 }
 map.on("moveend", () => { if (ndAdd && !$("nd").hidden) paintNd(); });
 function paintNd() {
-  const c = map.getCenter(), [lon, lat] = ndAdd ? [c.lng, c.lat] : ndAt ?? [0, 0];
+  const c = map.getCenter().wrap(), [lon, lat] = ndAdd ? [c.lng, c.lat] : ndAt ?? [0, 0];
+  const ok = canBuild(lon, lat); // outside the supported area the card says so and gives no command
   const areas = AREAS.map(areaName);
-  $("nd-tt").textContent = W(ndAdd ? "nd_t_add" : "nd_t");
-  $("nd-p").textContent = ndAdd ? F("nd_p_add", { m: BUILD_MIN }) : F("nd_p", { a: areas.filter((v, i) => areas.indexOf(v) === i).join(", "), m: BUILD_MIN });
+  $("nd-tt").textContent = W(ndAdd ? "nd_t_add" : ok ? "nd_t" : "nd_t_no");
+  $("nd-ol").hidden = !ok;
+  $("nd-p").textContent = !ok ? W(ndAdd ? "nd_no_add" : "nd_no") : ndAdd ? F("nd_p_add", { m: BUILD_MIN }) : F("nd_p", { a: areas.filter((v, i) => areas.indexOf(v) === i).join(", "), m: BUILD_MIN });
   $("nd-tinh").hidden = !ndAdd;
   $("nd-cmd").textContent = `${PY} pipeline/run.py --tam ${lon.toFixed(3)},${lat.toFixed(3)}`;
   $("nd-cmd2").textContent = `${PY} pipeline/run.py --tinh "${W("nd_tinh_ph")}"`;
@@ -506,7 +515,11 @@ function infoHTML(id: TileId) {
   }
   if (p.includes("season")) {
     const cur = pOf(id).season ?? "year";
-    opts += `<div class="op"><span>${W("season")}</span><span class="seg3">${([["year", W("s_year")], ["dry", W("s_dry")], ["wet", W("s_wet")]] as const)
+    const half = (k: string, w: string) => { // outside Vietnam: the months, not "dry / wet"
+      const l = state.site?.place ? windSeason(state.site, k, state.lang) : W(w);
+      return l[0].toUpperCase() + l.slice(1);
+    };
+    opts += `<div class="op"><span>${W("season")}</span><span class="seg3">${([["year", W("s_year")], ["dry", half("dry", "s_dry")], ["wet", half("wet", "s_wet")]] as const)
       .map(([k, l]) => `<button data-season="${k}" class="${k === cur ? "on" : ""}">${l}</button>`).join("")}</span></div>`;
   }
   // layer switches (core Params; absent = the tile's default): on/off → switch, several values → segments, date → chips
