@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## v0.3.0 — 2026-12-26
+
+You can now build an area outside Vietnam with the same one command, and the site picker map shows the whole world. Packs and sheets for areas in Vietnam, and the shipped Ben Thanh sample, are unchanged.
 
 - **Areas outside Vietnam:** `pipeline/run.py --tam lon,lat` now also builds a 0.1° cell in another country, on land in the northern hemisphere from 0.1° E to 109.5° E. There, Shadows uses the standard time of the place (no daylight saving), Wind rose is split by months (Nov–Apr, May–Oct) instead of dry and wet season, and the four sheets without data no longer say "in Vietnam". Where Google Open Buildings 2.5D has no reading, buildings without a height stay empty. Areas in Vietnam are unchanged.
 
