@@ -52,9 +52,10 @@ export function sun(c: Ctx): string {
     : [{ v: "—", k: t.ans.sun_none }]));
   const items: any[] = cnt.map((m, k) => m ? { id: `sun${k}`, fill: CLS(k), label: t.sun_band[k], sub: pct(m, tot, lang), n: m } : null).filter(Boolean);
   const noH = inb.filter((b: any) => !(b.height_m > 0)).length;
+  const dayH = dec(g.day_h, 1, lang);
   o.push(legend(c, t["sun.legend"], items, [
-    t["sun.note"].replace("{b}", int(c.site.frame.buffer_m ?? 0, lang)).replace("{h}", dec(g.day_h, 1, lang)),
-    t["sun.note2"].replace("{n}", int(noH, lang)),
+    t["sun.note"].replace("{b}", int(c.site.frame.buffer_m ?? 0, lang)).replace("{h}", dayH),
+    t["sun.note2"].replace("{h}", dayH).replace("{n}", int(noH, lang)), // the day length sits on this line in English
     ...fillNote(c, inb),
   ]));
   o.push(footer(c, heightConfidence(c, t.confidence, t.with_height)));
