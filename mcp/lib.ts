@@ -17,7 +17,7 @@ import { loadGeos, type Geos } from "../app/cut/geos.ts";
 import { pyDumps } from "../app/cut/pyjson.ts";
 import { frameOf, inside } from "../app/core/frame.ts";
 import { CHIPS, fold, hitName, indexGazetteer, insideExtent, pointName, roundPoint, searchGazetteer, siteIdOf, type GazIndexed } from "../app/cut/pick.ts";
-import { NODATA_HOW, QUESTION, tileNumbers } from "../app/sheet-info.ts";
+import { NODATA_HOW, nodataHow, QUESTION, tileNumbers } from "../app/sheet-info.ts";
 import { GONE_FLAG, isFilled, validate } from "../schema/index.ts";
 
 const bi = (x: [string, string]) => ({ vi: x[0], en: x[1] });
@@ -46,7 +46,7 @@ export function fileSource(dir: string): PackSource {
 /** What each tile parameter means (list_tiles). Defaults live in the tiles; these are the same values. */
 export const PARAM_DOC: Record<string, string> = {
   threshold_m: `số, mét — ngưỡng cao tầng / thấp tầng (mặc định highrise ${RISE_DEFAULT.highrise} m, lowrise ${RISE_DEFAULT.lowrise} m)`,
-  season: "year | dry | wet — mùa của hoa gió (mặc định year; khô = tháng 12–4, mưa = 5–11)",
+  season: "year | dry | wet — mùa của hoa gió (mặc định year; khô = tháng 12–4, mưa = 5–11; ngoài Việt Nam: dry = tháng 11–4, wet = tháng 5–10)",
   date: `${SUN_DATES.join(" | ")} — ngày tính nắng / bóng (mặc định 12-21, ngày ít nắng nhất)`,
   hour: "7…17 — giờ của tấm Bóng đổ (mặc định 15)",
   compare: "true | false — Bóng đổ: chỉ vẽ phần khác so với hiện trạng (cần Proposal)",
@@ -229,7 +229,7 @@ export class Session {
       })),
       params: PARAM_DOC,
       styles: Object.keys(STYLES), langs: ["vi", "en"],
-      status_meaning: { data: "vẽ từ dữ liệu mở", conditional: "có dữ liệu ở một số vùng (vd địa hình phẳng thì ít ý nghĩa)", no_open_data: "VN không có dữ liệu mở — tấm ghi lý do + cách thay thế, không vẽ bừa" },
+      status_meaning: { data: "vẽ từ dữ liệu mở", conditional: "có dữ liệu ở một số vùng (vd địa hình phẳng thì ít ý nghĩa)", no_open_data: "VN không có dữ liệu mở, nước khác thì app chưa có nguồn — tấm ghi lý do + cách thay thế, không vẽ bừa" },
     };
   }
 
@@ -252,7 +252,7 @@ export class Session {
       file: path, bytes, sha256: createHash("sha256").update(svg).digest("hex").slice(0, 16), render_ms: ms,
       site_id: site.id, tile, title: info.name[lang], status: info.status, style, lang, params, proposal: P ? P.id : null,
       numbers: numbers.map((n) => ({ value: n.v, label: n.k, sub: n.sub })),
-      note: info.status === "no_open_data" ? `Không có dữ liệu mở ở VN — tấm chỉ ghi lý do. Thay thế: ${NODATA_HOW[tile]}` : undefined,
+      note: info.status === "no_open_data" ? `${site.place ? "App chưa có nguồn dữ liệu cho nước này" : "Không có dữ liệu mở ở VN"} — tấm chỉ ghi lý do. Thay thế: ${nodataHow(site, tile)}` : undefined,
     };
     if (a.inline) {
       if (bytes <= INLINE_MAX) res.svg = svg;
@@ -295,12 +295,12 @@ export class Session {
         how: `tái phân tích ERA5 ô ${site.wind.cell?.cell_deg ?? "?"}°, cách khu đất ${site.wind.distance_km ?? "?"} km, cao ${site.wind.height_m ?? 10} m, năm ${(site.wind.years ?? []).join("–")} — không phải đo tại khu đất`,
         seasons: (["year", "dry", "wet"] as const).map((season) => {
           const ns = tileNumbers(site, "wind", { season }, lang);
-          return { season, from_direction: ns[0]?.v, share: ns[0]?.sub?.trim(), mean_speed: ns[1]?.v, calm: ns[2]?.v };
+          return { season, ...(site.place ? { months: site.wind.seasons?.[season] } : {}), from_direction: ns[0]?.v, share: ns[0]?.sub?.trim(), mean_speed: ns[1]?.v, calm: ns[2]?.v };
         }),
       } : null,
       confidence_scale: { A: "đo trong nguồn mở", B: "ước từ dữ liệu mở", C: "ước thô", D: "suy ra bằng công cụ (luật / mô hình / AI)", U: "người dùng nhập, chưa kiểm" },
       sources: site.sources.filter((s: any) => used.includes(s.id) || !P).map((s: any) => ({ id: s.id, name: s.name, release: s.release, license: s.license, attribution: s.attribution })),
-      no_open_data: (Object.keys(TILE_INFO) as TileId[]).filter((k) => TILE_INFO[k].status === "no_open_data").map((k) => ({ tile: k, name: TILE_INFO[k].name[lang], instead: NODATA_HOW[k] })),
+      no_open_data: (Object.keys(TILE_INFO) as TileId[]).filter((k) => TILE_INFO[k].status === "no_open_data").map((k) => ({ tile: k, name: TILE_INFO[k].name[lang], instead: nodataHow(site, k) })),
       rule: "Chỉ dùng số trong kết quả này / create_tile; số nào không có ở đây thì nói là không có dữ liệu, không ước đoán.",
     };
   }

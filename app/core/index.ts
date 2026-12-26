@@ -94,5 +94,6 @@ export function renderTile(site: unknown, opts: RenderOptions): string {
 }
 export type { Params } from "./chrome.ts";
 export { export3dm, type Export3dmOptions } from "./export3dm.ts";
+export { windSeason } from "./tiles/wind.ts";
 export { applyProposal, proposalStats, hiddenIds, massRing, sunAt, shadowDiff, sunAround } from "./proposal.ts";
 export { SHEET_GROUPS, SHEETS, NODATA_NAMES, sheetName, sheetKicker, type Bi, type SheetGroup, type SheetRow } from "./names.ts";

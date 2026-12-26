@@ -6,7 +6,7 @@
 // is set, then follow the user's last choice (localStorage). Logic unchanged: M6 cut (app/cut) → Shared core renderTile.
 import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { renderTile, export3dm, TILES, TILE_INFO, type TileId, type Params } from "./core/index.ts";
+import { renderTile, export3dm, TILES, TILE_INFO, windSeason, type TileId, type Params } from "./core/index.ts";
 import { T as TXT } from "./core/i18n.ts";
 import { RISE_DEFAULT } from "./core/tiles/rise.ts";
 import { zipStore } from "./zip.ts";
@@ -506,7 +506,11 @@ function infoHTML(id: TileId) {
   }
   if (p.includes("season")) {
     const cur = pOf(id).season ?? "year";
-    opts += `<div class="op"><span>${W("season")}</span><span class="seg3">${([["year", W("s_year")], ["dry", W("s_dry")], ["wet", W("s_wet")]] as const)
+    const half = (k: string, w: string) => { // outside Vietnam: the months, not "dry / wet"
+      const l = state.site?.place ? windSeason(state.site, k, state.lang) : W(w);
+      return l[0].toUpperCase() + l.slice(1);
+    };
+    opts += `<div class="op"><span>${W("season")}</span><span class="seg3">${([["year", W("s_year")], ["dry", half("dry", "s_dry")], ["wet", half("wet", "s_wet")]] as const)
       .map(([k, l]) => `<button data-season="${k}" class="${k === cur ? "on" : ""}">${l}</button>`).join("")}</span></div>`;
   }
   // layer switches (core Params; absent = the tile's default): on/off → switch, several values → segments, date → chips

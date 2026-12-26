@@ -1,10 +1,19 @@
 // Tile "Wind rose" — regional climate wind (ERA5, nearest cell of the Region pack), never a site simulation.
 // 16 petals stacked by speed bin over faint buildings; petal length = share of hours the wind blows FROM that side.
-// Season by parameter: year (default) · dry · wet.
+// Season by parameter: year (default) · dry · wet. Outside Vietnam the two are half-years, named by their months only.
 import { T } from "../i18n.ts";
 import { answer, footer, frameAndHeader, MAP, page, text, type Ctx } from "../chrome.ts";
 import { contextBuildings, framed, legend } from "../parts.ts";
 import { int, n, pct, tag } from "../svg.ts";
+
+const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+/** Name of a rose: Vietnam's dry / wet season; elsewhere the months counted (a rainy season cannot be told from latitude). */
+export function windSeason(site: any, season: string, lang: "vi" | "en"): string {
+  const m: number[] | undefined = site.wind?.seasons?.[season];
+  if (!site.place || !m?.length) return (T[lang].season as any)[season] ?? season;
+  const a = m[0], b = m[m.length - 1];
+  return lang === "vi" ? `tháng ${a}–${b}` : `${MON[a - 1]}–${MON[b - 1]}`;
+}
 
 const COMPASS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
 
@@ -16,7 +25,7 @@ export function wind(c: Ctx): string {
   const rose = W8?.roses?.[season];
   const [open, close] = page(c, "wind");
   const o = [open, contextBuildings(c, inb)];
-  const seasonLabel = (t.season as any)[season] ?? season;
+  const seasonLabel = windSeason(site, season, lang);
   if (!rose) {
     o.push(close, frameAndHeader(c, t["wind.kicker"], t["wind.title"]));
     o.push(tag("g", { id: "legend" }, text(c, 330, 1044, lang === "vi" ? "Gói vùng không có dữ liệu gió cho khu này" : "The region pack has no wind data here", { size: 13 })));
