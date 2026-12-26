@@ -330,6 +330,8 @@ export async function cutSite(src: PackSource, geos: Geos, o: CutOptions): Promi
       anchor: { center: { lat, lon }, crs: { epsg, origin: [pyRound(ox, 2), pyRound(oy, 2)] }, units: "m" },
       frame: { shape: square ? "square" : "circle", radius_m: r, buffer_m: pyRound(r * BUFFER, 2) },
       region_pack: { id: man.id, version: man.version },
+      // only packs built outside Vietnam carry it: country and clock of the place
+      ...(man.analysis ? { place: { country: man.analysis.country, timezone: man.analysis.timezone, utc_offset_min: man.analysis.utc_offset_min } } : {}),
       sources: man.sources.filter((s: any) => SITE_SOURCES.has(s.id) && (s.id !== "era5-open-meteo" || wind)
         && (s.id !== "meta-canopy-height" || trees) && (s.id !== "copernicus-dem-glo30" || terrain || buildings.some((b) => b.height_source === s.id))),
       buildings, roads, green, water, ...(road_area ? { road_area } : {}), landmarks, ...(wind ? { wind } : {}),

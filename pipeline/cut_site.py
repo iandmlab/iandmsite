@@ -244,6 +244,7 @@ def main():
                 anchor=dict(center=dict(lat=lat, lon=lon), crs=dict(epsg=epsg, origin=[round(ox, 2), round(oy, 2)]), units="m"),
                 frame=dict(shape=a.frame, radius_m=r, buffer_m=round(r * BUFFER, 2)),
                 region_pack={"id": man["id"], "version": man["version"]},
+                **({"place": {k: man["analysis"][k] for k in ("country", "timezone", "utc_offset_min")}} if man.get("analysis") else {}),
                 sources=[s for s in SOURCES if s["id"] in SITE_SOURCES and (s["id"] != "era5-open-meteo" or wind)
                          and (s["id"] != "meta-canopy-height" or trees is not None) and (s["id"] != "copernicus-dem-glo30" or terrain or any(b["height_source"] == s["id"] for b in buildings))], buildings=buildings, roads=roads, green=green, water=water,
                 **({"road_area": road_area} if road_area else {}), landmarks=landmarks, **({"wind": wind} if wind else {}),

@@ -3,11 +3,14 @@
   py -3.12 pipeline/run.py core|full [--quarter 2026.Q4]          TP.HCM (khu lõi 24 phường | ranh 2025)
   py -3.12 pipeline/run.py --tinh "Đà Nẵng" [--o 0.1]              cả tỉnh, hoặc một ô o° quanh trung tâm tỉnh
   py -3.12 pipeline/run.py --tam 108.22,16.07 [--o 0.1]            ô o° (mặc định 0,1°) chứa điểm; tỉnh tự tìm theo điểm
+  py -3.12 pipeline/run.py --tam 100.489,13.744                    điểm ngoài Việt Nam: ô vuông chứa điểm, không có ranh tỉnh
 
 Tỉnh: ranh Overture divisions (34 tỉnh, sắp xếp hành chính 2025; ODbL, xem DATA-LICENSE.md). Tên gõ có dấu hay không đều
 được ("Da Nang", "Thành phố Đà Nẵng"). --o là bội của 0,1° (ô tải M1): 0.1 = 1 ô ≈ 11 × 11 km, 0.2 = 2 × 2 ô …
 Phạm vi tỉnh: gói vn-<mã ISO 3166-2>/v<quý>[-e<kinh×10>n<vĩ×10>[k<số ô>]] (vd vn-dn/v2026.Q4-e1082n160), dữ liệu trung
 gian ở data/work/<id>[-e…]/ (spec scope.json), múi UTM theo kinh độ (IANDM_EPSG truyền cho các bước).
+Ngoài Việt Nam: bán cầu Bắc, từ 0,1°E tới 109,5°E. Gói <mã nước>/v<quý>-e<kinh×10>n<vĩ×10>[k<số ô>] (vd th/v2026.Q4-e1004n137),
+vùng = khung ô; giờ trên tấm bóng = giờ chuẩn của nơi đó (không tính giờ mùa hè).
 --lang en|vi (hoặc biến môi trường IANDM_LANG): ngôn ngữ của log dựng; mặc định tiếng Việt.
 Build log in English: add --lang en, or set IANDM_LANG=en.
 Mỗi bước bỏ qua phần đã có trong data/work/<scope>/ (chạy lại tiếp được). Muốn dựng lại từ đầu: xoá data/work/<scope>/.
@@ -19,7 +22,8 @@ from pathlib import Path
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE))
 import config  # noqa: E402
-from config import DATA, EAST_LIMIT_LON, EAST_LIMIT_MSG, EAST_LIMIT_MSG_EN, FETCH_CELL, msg, utm_epsg  # noqa: E402
+from config import (BOX_LIMIT_MSG, BOX_LIMIT_MSG_EN, DATA, EAST_LIMIT_LON, EAST_LIMIT_MSG, EAST_LIMIT_MSG_EN, FETCH_CELL,  # noqa: E402
+                    OPEN_METEO, SEASONS_BOX, msg, utm_epsg)
 
 STEPS = ("m1_fetch", "m2_merge", "m3_check", "m3b_layers", "m4_pack")
 ID_ALIAS = {"VN-SG": "vn-hcm"}           # gói TP.HCM có sẵn mang id vn-hcm (mã ISO là VN-SG)
@@ -81,19 +85,98 @@ def find_name(q, regs):
 
 
 def find_point(lon, lat, regs):
+    """Tỉnh chứa điểm; None = điểm ở nước khác hoặc xa mọi tỉnh (make_scope dựng ô vuông, box_scope)."""
     from config import duck
     cand = [r for r in regs if r["bbox"][0] <= lon <= r["bbox"][2] and r["bbox"][1] <= lat <= r["bbox"][3]]
     if not cand:
-        raise SystemExit(msg(f"Điểm {lon}, {lat} nằm ngoài mọi tỉnh Việt Nam (Overture divisions)",
-                             f"Point {lon}, {lat} is outside every province of Viet Nam (Overture divisions)"))
+        return None
     codes = ",".join(f"'{r['code']}'" for r in cand)
     hit = duck().execute(f"""SELECT region FROM read_parquet('{config.OVERTURE}/theme=divisions/type=division_area/*', hive_partitioning=1)
         WHERE country = 'VN' AND subtype = 'region' AND class = 'land' AND region IN ({codes})
           AND ST_Contains(geometry, ST_Point({lon}, {lat})) LIMIT 1""").fetchall()
     if not hit:
+        if (country_at(lon, lat) or {}).get("code", "VN") != "VN":      # trong bbox một tỉnh nhưng ở nước láng giềng
+            return None
         raise SystemExit(msg(f"Điểm {lon}, {lat} không nằm trên đất liền tỉnh nào (biển?)",
                              f"Point {lon}, {lat} is not on the land of any province (sea?)"))
     return next(r for r in cand if r["code"] == hit[0][0])
+
+
+def country_at(lon, lat):
+    """Nước có đất liền chứa điểm (Overture divisions): code ISO 3166-1, tên vi / en; None = biển."""
+    from config import duck
+    hit = duck().execute(f"""SELECT country, any_value(names.common['vi']), any_value(names.common['en']), any_value(names.primary)
+        FROM read_parquet('{config.OVERTURE}/theme=divisions/type=division_area/*', hive_partitioning=1)
+        WHERE subtype = 'country' AND class = 'land' AND bbox.xmin <= {lon} AND bbox.xmax >= {lon}
+          AND bbox.ymin <= {lat} AND bbox.ymax >= {lat} AND ST_Contains(geometry, ST_Point({lon}, {lat}))
+        GROUP BY country ORDER BY country LIMIT 1""").fetchall()
+    if not hit:
+        return None
+    cc, vi, en, primary = hit[0]
+    return dict(code=cc, vi=vi or en or primary or cc, en=en or primary or cc)
+
+
+def standard_offset_min(zone, now_min):
+    """Phút lệch UTC theo giờ chuẩn của múi giờ IANA (không tính giờ mùa hè). now_min = phút lệch Open-Meteo trả về: theo
+    ngày chạy, có thể là giờ mùa hè; dùng khi bảng múi giờ của duckdb cũ hơn (không khớp tháng 1 lẫn tháng 7)."""
+    import duckdb
+    year = [int(m) for m in duckdb.execute("""SELECT [(epoch(t AT TIME ZONE $1) - epoch(t)) / 60 FOR t IN
+        [TIMESTAMPTZ '2026-01-15 12:00:00+00', TIMESTAMPTZ '2026-07-15 12:00:00+00']]""", [zone]).fetchone()[0]]
+    return min(year) if now_min in year else now_min
+
+
+def clock_at(lon, lat):
+    """Múi giờ của điểm: tên IANA (Open-Meteo, timezone=auto) và phút lệch UTC theo giờ chuẩn."""
+    import requests
+    why = ""
+    for k in range(3):
+        try:
+            r = requests.get(OPEN_METEO, params=dict(latitude=lat, longitude=lon, start_date="2025-01-15", end_date="2025-01-15",
+                                                     hourly="wind_speed_10m", timezone="auto"), timeout=60)
+            r.raise_for_status()
+            d = r.json()
+            return d["timezone"], standard_offset_min(d["timezone"], round(d["utc_offset_seconds"] / 60))
+        except requests.RequestException as ex:
+            why = str(ex)
+            time.sleep(5 * (k + 1))
+    raise SystemExit(msg(f"Không tra được múi giờ của {lon}, {lat} (Open-Meteo): {why}. Chạy lại lệnh sau ít phút.",
+                         f"Could not look up the time zone of {lon}, {lat} (Open-Meteo): {why}. Run the command again in a few minutes."))
+
+
+def box_scope(lon, lat, o):
+    """Ô vuông o° chứa một điểm ngoài Việt Nam: không có ranh tỉnh, vùng = khung ô, cùng lưới 0,1° như phạm vi tỉnh."""
+    clip, sfx = grid_cell(lon, lat, o)
+    if clip[0] <= 0 or clip[1] <= 0 or clip[0] >= EAST_LIMIT_LON:      # ô sát 0°: đệm địa hình cần ô DEM tây / nam
+        raise SystemExit(msg(BOX_LIMIT_MSG, BOX_LIMIT_MSG_EN))
+    c = country_at(lon, lat)
+    if c is None:
+        raise SystemExit(msg(f"Điểm {lon}, {lat} không nằm trên đất liền nước nào (biển?)",
+                             f"Point {lon}, {lat} is not on the land of any country (sea?)"))
+    if c["code"] == "VN":
+        raise SystemExit(msg(f"Điểm {lon}, {lat} ở Việt Nam nhưng không thuộc tỉnh nào trong Overture divisions: dùng --tinh",
+                             f"Point {lon}, {lat} is in Vietnam but in no province of Overture divisions: use --tinh"))
+    zone, off = clock_at(lon, lat)
+    return dict(id=c["code"].lower(), version_suffix=sfx, name=cell_name(c["vi"], c["en"], o, clip), region=c["en"], code=c["code"],
+                clip=clip, epsg=utm_epsg((clip[0] + clip[2]) / 2), point=[lon, lat], kind="box", country=c["code"],
+                timezone=zone, utc_offset_min=off, seasons=SEASONS_BOX)
+
+
+def grid_cell(lon, lat, o):
+    """Khung k × k ô của lưới 0,1° chứa điểm và hậu tố phiên bản e<kinh×10>n<vĩ×10>[k<số ô>]."""
+    k = round(o / FETCH_CELL)
+    if k < 1 or abs(k * FETCH_CELL - o) > 1e-9:
+        raise SystemExit(msg(f"--o phải là bội của {FETCH_CELL}° (ô tải M1), vd 0.1 hoặc 0.2",
+                             f"--o must be a multiple of {FETCH_CELL}° (the M1 download cell), e.g. 0.1 or 0.2"))
+    i0 = math.floor(lon / FETCH_CELL) - (k - 1) // 2
+    j0 = math.floor(lat / FETCH_CELL) - (k - 1) // 2
+    clip = [round(i0 * FETCH_CELL, 4), round(j0 * FETCH_CELL, 4), round((i0 + k) * FETCH_CELL, 4), round((j0 + k) * FETCH_CELL, 4)]
+    return clip, f"e{i0}n{j0}" + (f"k{k}" if k > 1 else "")
+
+
+def cell_name(vi, en, o, clip):
+    deg = f"{o:g}"
+    return dict(vi=f"{vi}: " + f"ô {deg}° từ {clip[0]:.1f}° Đ, {clip[1]:.1f}° B".replace(".", ","),
+                en=f"{en}: {deg}° cell from {clip[0]:.1f}° E, {clip[1]:.1f}° N")
 
 
 def make_scope(a):
@@ -104,6 +187,8 @@ def make_scope(a):
     if "--tam" in a:
         lon, lat = (float(v) for v in a[a.index("--tam") + 1].split(","))
         reg = find_point(lon, lat, regs)
+        if reg is None:
+            return write_scope(box_scope(lon, lat, o))
     else:
         reg = find_name(a[a.index("--tinh") + 1], regs)
         lon, lat = reg["center"]
@@ -114,23 +199,19 @@ def make_scope(a):
         name = dict(vi=f"{nm_vi} (ranh 2025)", en=f"{nm_en} (2025 boundary)")
         cx = (reg["bbox"][0] + reg["bbox"][2]) / 2
     else:
-        k = round(o / FETCH_CELL)
-        if k < 1 or abs(k * FETCH_CELL - o) > 1e-9:
-            raise SystemExit(msg(f"--o phải là bội của {FETCH_CELL}° (ô tải M1), vd 0.1 hoặc 0.2",
-                                 f"--o must be a multiple of {FETCH_CELL}° (the M1 download cell), e.g. 0.1 or 0.2"))
-        i0 = math.floor(lon / FETCH_CELL) - (k - 1) // 2
-        j0 = math.floor(lat / FETCH_CELL) - (k - 1) // 2
-        clip = [round(i0 * FETCH_CELL, 4), round(j0 * FETCH_CELL, 4), round((i0 + k) * FETCH_CELL, 4), round((j0 + k) * FETCH_CELL, 4)]
+        clip, sfx = grid_cell(lon, lat, o)
         if clip[0] >= EAST_LIMIT_LON:
             raise SystemExit(msg(EAST_LIMIT_MSG, EAST_LIMIT_MSG_EN))
-        sfx = f"e{i0}n{j0}" + (f"k{k}" if k > 1 else "")
-        deg = f"{o:g}"
-        name = dict(vi=f"{nm_vi}: ô {deg}° từ {clip[0]:.1f}° Đ, {clip[1]:.1f}° B".replace(".", ","),
-                    en=f"{nm_en}: {deg}° cell from {clip[0]:.1f}° E, {clip[1]:.1f}° N")
+        name = cell_name(nm_vi, nm_en, o, clip)
         cx = (clip[0] + clip[2]) / 2
-    scope = pid + (f"-{sfx}" if sfx else "")
     spec = dict(id=pid, version_suffix=sfx, name=name, region=reg["name"], code=reg["code"], clip=clip, epsg=utm_epsg(cx),
                 point=[lon, lat])
+    return write_scope(spec)
+
+
+def write_scope(spec):
+    scope = spec["id"] + (f"-{spec['version_suffix']}" if spec["version_suffix"] else "")
+    clip, area = spec["clip"], spec["name"]["en"].split(":")[0].split(" (")[0]
     w = DATA / "work" / scope
     w.mkdir(parents=True, exist_ok=True)
     f = w / "scope.json"
@@ -140,8 +221,9 @@ def make_scope(a):
             raise SystemExit(msg(f"{f} đã có với phạm vi khác: xoá thư mục {w} rồi chạy lại",
                                  f"{f} already describes a different area: delete the folder {w}, then run again"))
     f.write_text(json.dumps(spec, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(msg(f"Phạm vi {scope}: {reg['name']} ({reg['code']}) · {'cả tỉnh' if clip is None else f'khung {clip}'} · EPSG {spec['epsg']}",
-              f"Area {scope}: {nm_en} ({reg['code']}) · {'whole province' if clip is None else f'box {clip}'} · EPSG {spec['epsg']}"), flush=True)
+    clock = f" · {spec['timezone']}, UTC{spec['utc_offset_min'] / 60:+g}" if "timezone" in spec else ""
+    print(msg(f"Phạm vi {scope}: {spec['region']} ({spec['code']}) · {'cả tỉnh' if clip is None else f'khung {clip}'} · EPSG {spec['epsg']}{clock}",
+              f"Area {scope}: {area} ({spec['code']}) · {'whole province' if clip is None else f'box {clip}'} · EPSG {spec['epsg']}{clock}"), flush=True)
     return scope, spec
 
 
