@@ -3,6 +3,7 @@
 ## Unreleased
 
 - **Buildings with no height in any source** (no height, no floor count, Google 2.5D sees nothing in 2023) are now sorted before anything is filled in: Microsoft-only footprints stay empty and read *may be gone*; footprints of 600 m² and up take a minimum height from Copernicus GLO-30; the rest take 5 m. Filled-in heights are confidence C, never count as the tallest, and every sheet that uses heights says how many there are. Applies to packs built from now on: rebuild an area to get it. The shipped Ben Thanh sample is unchanged.
+- **Sun hours, English sheet:** the first note line no longer runs past the right margin; its last sentence (*Sun above the horizon*) moves to the second line. The wording is the same.
 
 ## v0.2.2 — 2026-12-26
 
