@@ -103,6 +103,14 @@ function checkRegionPack(d: any, c: Checker) {
 
 // B5: building with Overture num_floors but no height → floors × 3.3 m, level B (copy of pipeline/config.py FLOOR_METHOD)
 export const FLOOR_METHOD = "num-floors-x3.3";
+// Heights the pipeline fills in where no source has a number (copies of pipeline/config.py): always level C, any footprint size.
+// GLO30_METHOD = at least this high (30 m surface model minus the ground); DEFAULT_METHOD = a convention, so no height_source.
+export const GLO30_METHOD = "glo30-dsm-minus-ground";
+export const DEFAULT_METHOD = "default-5m";
+export const GLO30_MIN_AREA = 600;
+export const isFilled = (b: any): boolean => b.height_method === GLO30_METHOD || b.height_method === DEFAULT_METHOD;
+/** Footprint Google saw no building on in 2023 and only Microsoft lists: left without a height, may be gone. */
+export const GONE_FLAG = "maybe-gone";
 
 function checkSiteContext(d: any, c: Checker) {
   const ids = new Set<string>(d.sources.map((s: any) => s.id));
@@ -119,14 +127,18 @@ function checkSiteContext(d: any, c: Checker) {
     const a = area(b.footprint);
     if (Math.abs(a - b.area_m2) > Math.max(0.01, 0.01 * a)) c.fail(`${p}/area_m2`, `area_m2 ${b.area_m2} ≠ footprint area ${a.toFixed(2)}`);
     if (tierOf(b.height_m) !== b.tier) c.fail(`${p}/tier`, `tier ${b.tier} ≠ tier of height ${b.height_m} (${tierOf(b.height_m)})`);
-    if ((b.height_m == null) !== (b.height_source == null)) c.fail(`${p}/height_source`, "height_m and height_source must be both set or both null");
+    if (b.height_method === DEFAULT_METHOD ? b.height_source != null : (b.height_m == null) !== (b.height_source == null))
+      c.fail(`${p}/height_source`, "height_m and height_source must be both set or both null (default height: no source)");
+    if (b.flag === GONE_FLAG && (b.height_m != null || b.confidence !== "C")) c.fail(`${p}/flag`, `${GONE_FLAG} needs an empty height at level C`);
     //: A = height in source · B = Overture num_floors × 3.3 m (any size, B5) or Google 2.5D and ≥ 30 m² · C = < 30 m² or no height · D = tool estimate
+    //: heights filled in by the pipeline (isFilled) are C at any size
     // The pack decides the 30 m² rule on the full-precision UTM area; a site re-measures the footprint after rounding to
     // cm around its own origin, so a building at 29.99 m² in the pack can read 30.02 here (B4, 10.7604/106.6667).
     // area_m2 is trusted to the same 1 % as the check above, so the threshold is too.
     const T30 = 0.01 * 30;
     const rule =
-      b.confidence === "A" ? b.height_m != null && b.height_method === "source"
+      isFilled(b) ? b.confidence === "C" && b.height_m != null && (b.height_method !== GLO30_METHOD || b.area_m2 >= 0.99 * GLO30_MIN_AREA)
+      : b.confidence === "A" ? b.height_m != null && b.height_method === "source"
       : b.confidence === "B" ? b.height_m != null && (b.height_method === FLOOR_METHOD || (b.height_method !== "source" && b.area_m2 >= 30 - T30))
       : b.confidence === "C" ? b.height_m == null || (b.height_method !== "source" && b.height_method !== FLOOR_METHOD && b.area_m2 < 30 + T30)
       : b.height_m != null && !!b.height_method && b.height_method !== "source";

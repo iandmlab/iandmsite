@@ -9,6 +9,7 @@ import proj4 from "proj4";
 import { readWkb, mapCoords, type Geom } from "./wkb.ts";
 import { npRound, pyRound, pyFloat } from "./pyjson.ts";
 import type { Geos, G } from "./geos.ts";
+import { GONE_FLAG } from "../../schema/index.ts";
 
 /** Where the cutter reads a pack from. `file(name)` returns an AsyncBuffer (hyparquet) for one pack file. */
 export type PackSource = {
@@ -194,7 +195,9 @@ export async function cutSite(src: PackSource, geos: Geos, o: CutOptions): Promi
     const hasLayer = (name: string) => (src.has ? src.has(name) : true) && !!layerOf(name);
     // packs before B5 round 2 have no use columns: buildings layer then lists no overture-places source
     const withUse = layerOf("buildings")?.sources.includes("overture-places");
-    for (const x of await readLayer(src, "buildings", ["id", "area_m2", "height_m", "tier", "confidence", "height_source", "height_method", ...(withUse ? ["use", "use_source", "use_confidence"] : [])], box, stats)) {
+    // packs built before blank footprints were filtered: the buildings layer lists no Copernicus source, nothing is flagged
+    const withGone = layerOf("buildings")?.sources.includes("copernicus-dem-glo30");
+    for (const x of await readLayer(src, "buildings", ["id", "area_m2", "height_m", "tier", "confidence", "height_source", "height_method", ...(withGone ? ["flag"] : []), ...(withUse ? ["use", "use_source", "use_confidence"] : [])], box, stats)) {
       const g = local(x.geometry);
       if (geos.isEmpty(g) || !geos.intersects(g, keep)) continue;
       const rec: any = {
@@ -203,6 +206,7 @@ export async function cutSite(src: PackSource, geos: Geos, o: CutOptions): Promi
         footprint_source: "overture-buildings", in_frame: geos.intersects(g, frame),
       };
       if (str(x.height_method)) rec.height_method = str(x.height_method);
+      if (withGone && str(x.flag) === GONE_FLAG) rec.flag = GONE_FLAG;
       if (withUse && str(x.use)) Object.assign(rec, { use: str(x.use), use_source: str(x.use_source), use_confidence: str(x.use_confidence) });
       buildings.push(rec);
     }
@@ -327,7 +331,7 @@ export async function cutSite(src: PackSource, geos: Geos, o: CutOptions): Promi
       frame: { shape: square ? "square" : "circle", radius_m: r, buffer_m: pyRound(r * BUFFER, 2) },
       region_pack: { id: man.id, version: man.version },
       sources: man.sources.filter((s: any) => SITE_SOURCES.has(s.id) && (s.id !== "era5-open-meteo" || wind)
-        && (s.id !== "meta-canopy-height" || trees) && (s.id !== "copernicus-dem-glo30" || terrain)),
+        && (s.id !== "meta-canopy-height" || trees) && (s.id !== "copernicus-dem-glo30" || terrain || buildings.some((b) => b.height_source === s.id))),
       buildings, roads, green, water, ...(road_area ? { road_area } : {}), landmarks, ...(wind ? { wind } : {}),
       ...(facilities ? { facilities } : {}), ...(trees ? { trees } : {}), ...(terrain ? { terrain } : {}), summary,
     };

@@ -18,7 +18,7 @@ import { pyDumps } from "../app/cut/pyjson.ts";
 import { frameOf, inside } from "../app/core/frame.ts";
 import { CHIPS, fold, hitName, indexGazetteer, insideExtent, pointName, roundPoint, searchGazetteer, siteIdOf, type GazIndexed } from "../app/cut/pick.ts";
 import { NODATA_HOW, QUESTION, tileNumbers } from "../app/sheet-info.ts";
-import { validate } from "../schema/index.ts";
+import { GONE_FLAG, isFilled, validate } from "../schema/index.ts";
 
 const bi = (x: [string, string]) => ({ vi: x[0], en: x[1] });
 const REPO = fileURLToPath(new URL("..", import.meta.url));
@@ -276,7 +276,8 @@ export class Session {
       roads: { sources: ["overture-transportation"], confidence: "A", how: "tổng dài tim đường trong vòng" },
       "conf-c": { sources: ["google-open-buildings-25d", "overture-buildings"], confidence: "A", how: "tỉ lệ nhà mức C (chiều cao ước thô) trong khung" },
     };
-    const used = [...c.used];
+    const used = [...c.used], fr = site.buildings.filter((b: any) => b.in_frame);
+    const filled = fr.filter(isFilled).length, gone = fr.filter((b: any) => b.flag === GONE_FLAG).length;
     return {
       site_id: site.id, name: site.name, center: site.anchor.center, r_m: site.frame.radius_m, frame: site.frame.shape,
       mode: P ? "proposal" : "existing", proposal: P ? { id: P.id, author: P.author, state: P.state } : undefined,
@@ -285,7 +286,9 @@ export class Session {
         confidence: P ? "U" : SRC[x.id]?.confidence, sources: P ? ["proposal"] : SRC[x.id]?.sources, how: P ? "tính từ khối đề xuất (mức U: người dùng / AI nhập, chưa kiểm)" : SRC[x.id]?.how,
       })),
       notes,
-      buildings: { total: site.summary.buildings_total, in_frame: site.summary.buildings_in_frame, with_height: site.summary.buildings_with_height, by_confidence: site.summary.by_confidence, by_tier: site.summary.by_tier },
+      buildings: { total: site.summary.buildings_total, in_frame: site.summary.buildings_in_frame, with_height: site.summary.buildings_with_height, by_confidence: site.summary.by_confidence, by_tier: site.summary.by_tier,
+        // heights the pipeline filled in (5 m, or "at least" from GLO-30) and empty footprints that may be gone; packs with neither: no fields
+        ...(filled ? { height_filled_in: filled } : {}), ...(gone ? { maybe_gone: gone } : {}) },
       wind: site.wind ? {
         direction_meaning: "Hướng = nơi gió THỔI TỪ đó tới (ĐN = gió đông nam, từ đông nam thổi về tây bắc), quy ước khí tượng. · Direction the wind blows FROM.",
         confidence: "B", source: site.wind.source,

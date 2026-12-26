@@ -1,9 +1,9 @@
 // Tile "Height" — buildings in the frame filled by 5 floor tiers, dot screen on buildings with a height,
 // confidence C hatched in the accent colour, "no height" in its own colour. Legend lists only what is drawn.
 import { T } from "../i18n.ts";
-import { answer, baseShown, footer, frameAndHeader, MAP_BOTTOM, page, text, type Ctx } from "../chrome.ts";
+import { answer, baseShown, footer, frameAndHeader, MAP_BOTTOM, page, text, W, type Ctx } from "../chrome.ts";
 import { int, pathD, pct, tag } from "../svg.ts";
-import { heightConfidence } from "../parts.ts";
+import { fillNote, goneStroke, heightConfidence, maybeGone } from "../parts.ts";
 
 export function height(c: Ctx): string {
   const { site, s, v, lang } = c, col = s.color, t = T[lang];
@@ -29,6 +29,8 @@ export function height(c: Ctx): string {
   // confidence C: accent hatch over the tier fill
   const confC = c.p.hatch_c === false ? [] : inb.filter((b: any) => b.confidence === "C").sort(byId);
   if (confC.length) o.push(tag("g", { id: "conf-C", fill: "url(#hatch)", "fill-rule": "evenodd", "data-n": confC.length }, confC.map(bpath).join("")));
+  const gone = inb.filter(maybeGone).sort(byId);
+  if (gone.length) o.push(tag("g", { id: "gone", fill: "none", ...goneStroke(c), "data-n": gone.length }, tag("path", { d: gone.map((b: any) => pathD(b.footprint, v)).join("") })));
   // floor labels on the tallest buildings (tier ≥ labels.min_tier), centred on the footprint, halo in the page colour
   if (s.labels) {
     const L = s.labels, lab = inb.filter((b: any) => (b.tier ?? 0) >= L.min_tier && b.confidence !== "C").sort((a: any, b: any) => b.height_m - a.height_m || byId(a, b));
@@ -65,19 +67,23 @@ export function height(c: Ctx): string {
   }
   const extra: [string, string, string, number | null][] = [];
   if (groups[0].length) extra.push(["none", col.no_data, t.no_height, groups[0].length]);
-  if (confC.length) extra.push(["conf-C", "url(#hatch)", t.conf_c, confC.length]);
+  const fill = fillNote(c, inb, false), long = gone.length > 0 || fill.length > 0;
+  if (gone.length) extra.push(["gone", col.no_data, t.fill.legend_gone, gone.length]);
+  if (confC.length) extra.push(["conf-C", "url(#hatch)", long ? t.fill.legend_c : t.conf_c, confC.length]);
   const base = baseShown(c);
   if (base.green) extra.push(["green", col.green, t.green, null]);
   if (base.water) extra.push(["water", col.water, t.water, null]);
   let x = lx;
-  const y2 = ly + 74;
+  let y2 = ly + 74;
   for (const [id, fill, label, cnt] of extra) {
     const str = cnt == null ? label : `${label} · ${int(cnt, lang)}`;
+    if (long && x + 20 + str.length * 6.1 > W - 70) (x = lx), (y2 += 16);
     leg.push(tag("g", { "data-legend": id, "data-n": cnt },
       (id === "conf-C" ? tag("rect", { x, y: y2, width: 14, height: 10, fill: col.tier[1] }) : "") +
-      tag("rect", { x, y: y2, width: 14, height: 10, fill }) + text(c, x + 20, y2 + 10, str, { size: 11, muted: true })));
+      tag("rect", { x, y: y2, width: 14, height: 10, fill, ...(id === "gone" ? goneStroke(c) : {}) }) + text(c, x + 20, y2 + 10, str, { size: 11, muted: true })));
     x += 28 + str.length * 6.1;
   }
+  fill.forEach((nt) => leg.push(text(c, lx, y2 + 27, nt, { size: 11, muted: true })));
   o.push(tag("g", { id: "legend" }, leg.join("")));
 
   o.push(footer(c, heightConfidence(c, t.confidence, t.with_height)));

@@ -109,7 +109,8 @@
           "enum": ["A", "B", "C", "D"]
         },
         "height_source": { "anyOf": [{ "$ref": "common.json#/$defs/id" }, { "type": "null" }] },
-        "height_method": { "type": "string", "minLength": 1, "description": "How the height was obtained: 'source' (Overture height), 'num-floors-x3.3' (Overture num_floors × 3.3 m) or 'gob-2.5d-p90' (Google 2.5D)." },
+        "height_method": { "type": "string", "minLength": 1, "description": "How the height was obtained: 'source' (Overture height), 'num-floors-x3.3' (Overture num_floors × 3.3 m), 'gob-2.5d-p90' (Google 2.5D), or filled in at level C where no source has a number: 'glo30-dsm-minus-ground' (Copernicus GLO-30 surface minus ground, at least this high) and 'default-5m' (convention, height_source null)." },
+        "flag": { "enum": ["maybe-gone"], "description": "maybe-gone: Google 2.5D (2023) sees no building here and the footprint comes from Microsoft only; the height is left empty." },
         "footprint_source": { "$ref": "common.json#/$defs/id" },
         "in_frame": { "type": "boolean" },
         "use": {

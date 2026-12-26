@@ -19,7 +19,7 @@
 //              and per object (height, confidence, source) in its Attribute User Text.
 // Layers get GUIDs derived from the site id; object GUIDs are random (rhino3dm keeps ObjectAttributes.id read-only),
 // so two exports are equal in content, not in bytes (tests/export3dm.ts checks content).
-import { validate } from "../../schema/index.ts";
+import { DEFAULT_METHOD, GLO30_METHOD, isFilled, validate } from "../../schema/index.ts";
 import { SiteInvalidError } from "./index.ts";
 import { T } from "./i18n.ts";
 import { applyProposal } from "./proposal.ts";
@@ -121,6 +121,8 @@ export function export3dm(site: any, opts: Export3dmOptions): Uint8Array {
     const info = {
       id: b.id, height_m: b.height_m, tier: b.tier, confidence: b.confidence, area_m2: b.area_m2,
       height_source: b.height_source, height_method: b.height_method, footprint_source: b.footprint_source,
+      height_note: b.height_method === GLO30_METHOD ? "at least this high (filled in)" : b.height_method === DEFAULT_METHOD ? "convention, not measured (filled in)" : undefined,
+      flag: b.flag,
     };
     for (const rings of polys(b.footprint)) {
       if (hidden.has(b.id)) (b.height_m == null || !b.tier ? rings.forEach((r) => add(curve(rh, r), lHidden!, b.id, info)) : add(extrude(rh, rings, b.height_m, b.id), lHidden!, b.id, info));
@@ -193,9 +195,10 @@ export function export3dm(site: any, opts: Export3dmOptions): Uint8Array {
   put("iandmsite.region_pack", `${site.region_pack.id} ${site.region_pack.version}`);
   put("iandmsite.licenses", [...new Set(srcs.map((s: any) => s.license))].join(", "));
   srcs.forEach((s: any) => put(`iandmsite.source.${s.id}`, [s.name, s.release, s.license, s.attribution, s.url].filter(Boolean).join(" · ")));
+  const filled = site.buildings.filter((b: any) => b.in_frame && isFilled(b)).length;
   put("iandmsite.confidence", `${t.confidence}: ` +
     (["A", "B", "C", "D"] as const).filter((k) => sm.by_confidence[k] > 0).map((k) => `${k} ${sm.by_confidence[k]}`).join(" · ") +
-    ` · ${sm.buildings_with_height}/${tot} ${t.with_height}`);
+    ` · ${sm.buildings_with_height}/${tot} ${t.with_height}` + (filled ? ` (${filled} ${t.fill.short})` : ""));
   if (P) {
     const st = P.stats;
     put("iandmsite.proposal", `${P.id}${P.name ? ` · ${P.name}` : ""} · confidence U (user input, unverified) · ${st.masses.length} masses · floor area ${Math.round(st.gfa_m2)} m² (overlaps counted once per floor; plain sum ${Math.round(st.gfa_sum_m2)}) · ` +

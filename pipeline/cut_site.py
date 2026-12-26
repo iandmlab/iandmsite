@@ -20,7 +20,7 @@ from shapely.ops import unary_union
 from pyproj import Transformer
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import ROOT, SCHEMA_VERSION, SOURCES, ROAD_WIDTH, EAST_LIMIT_LON, EAST_LIMIT_MSG, duck  # noqa: E402
+from config import ROOT, SCHEMA_VERSION, SOURCES, ROAD_WIDTH, EAST_LIMIT_LON, EAST_LIMIT_MSG, GONE_FLAG, duck  # noqa: E402
 
 BUFFER = 0.1
 ROAD_CLASSES = {"motorway", "trunk", "primary", "secondary", "tertiary", "residential", "living_street", "unclassified",
@@ -128,17 +128,20 @@ def main():
     has = lambda lay: (pack / f"{lay}.parquet").exists()
     bcols = {r[0] for r in con.execute(f"DESCRIBE SELECT * FROM '{(pack / 'buildings.parquet').as_posix()}'").fetchall()}
     use_cols = "use, use_source, use_confidence" if "use" in bcols else "NULL, NULL, NULL"   # gói trước B5 đợt 2: không có công năng
-    rows = read("buildings", f"id, area_m2, height_m, tier, confidence, height_source, height_method, {use_cols}")
+    flag_col = f"CASE WHEN flag = '{GONE_FLAG}' THEN flag END" if "copernicus-dem-glo30" in next(l["sources"] for l in man["layers"] if l["id"] == "buildings") else "NULL"   # gói trước bước lọc: không có cờ này
+    rows = read("buildings", f"id, area_m2, height_m, tier, confidence, height_source, height_method, {use_cols}, {flag_col} AS gone")
     gl = to_loc(shapely.from_wkb([bytes(x[-1]) for x in rows]))
     buildings = []
     for x, g in zip(rows, gl):
         if g.is_empty or not g.intersects(keep):
             continue
-        oid, area, h, t, conf, hs, hm, use, us, uc, _ = x
+        oid, area, h, t, conf, hs, hm, use, us, uc, gone, _ = x
         rec = dict(id=f"b{len(buildings) + 1:04d}", footprint=mapping(g), area_m2=round(g.area, 2), height_m=h, tier=t,
                    confidence=conf, height_source=hs, footprint_source="overture-buildings", in_frame=bool(g.intersects(frame)))
         if hm:
             rec["height_method"] = hm
+        if gone:
+            rec["flag"] = gone
         if use:
             rec.update(use=use, use_source=us, use_confidence=uc)
         buildings.append(rec)
@@ -242,7 +245,7 @@ def main():
                 frame=dict(shape=a.frame, radius_m=r, buffer_m=round(r * BUFFER, 2)),
                 region_pack={"id": man["id"], "version": man["version"]},
                 sources=[s for s in SOURCES if s["id"] in SITE_SOURCES and (s["id"] != "era5-open-meteo" or wind)
-                         and (s["id"] != "meta-canopy-height" or trees is not None) and (s["id"] != "copernicus-dem-glo30" or terrain)], buildings=buildings, roads=roads, green=green, water=water,
+                         and (s["id"] != "meta-canopy-height" or trees is not None) and (s["id"] != "copernicus-dem-glo30" or terrain or any(b["height_source"] == s["id"] for b in buildings))], buildings=buildings, roads=roads, green=green, water=water,
                 **({"road_area": road_area} if road_area else {}), landmarks=landmarks, **({"wind": wind} if wind else {}),
                 **({"facilities": facilities} if facilities is not None else {}), **({"trees": trees} if trees is not None else {}),
                 **({"terrain": terrain} if terrain else {}), summary=summary)

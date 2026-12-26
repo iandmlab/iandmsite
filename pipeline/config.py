@@ -126,6 +126,17 @@ MIN_AREA_B = 30.0                                       # Q24: B = ước Google
 FLOOR_H = 3.3                                           # nhà có num_floors mà không có height → cao = số tầng × 3,3 m, mức B
 FLOOR_METHOD = "num-floors-x3.3"                        # height_method của các nhà đó (bản TS ở schema/index.ts)
 MIN_EST_HEIGHT = 2.0                                    # ước < 2 m coi như không có số (như bản thử nghiệm trước đó)
+# Hình không có số nào (không height, không num_floors, Google p90 < MIN_EST_HEIGHT): lọc trước, điền sau; mọi số điền là mức C.
+# Đo ở Huế 26.12: 30/61 hình trống là của Microsoft; nhãn ảnh vệ tinh 2026 cho 26 hình đã mất, cả 26 đều trong số đó.
+GONE_DATASET = "Microsoft"                              # 1. footprint_dataset bắt đầu bằng chữ này → để trống, cờ GONE_FLAG
+GONE_FLAG = "maybe-gone"
+GLO30_MIN_AREA = 600.0                                  # 2. từ 600 m²: GLO-30 (DSM lớn nhất trong hình nới GLO30_PAD) − mặt đất; hay thấp hơn thật → "ít nhất"
+GLO30_PAD = 10.0
+GLO30_GROUND_R = 150.0                                  #    mặt đất = phân vị GLO30_GROUND_P của DSM trong bán kính này quanh tâm hình
+GLO30_GROUND_P = 10
+GLO30_METHOD = "glo30-dsm-minus-ground"
+DEFAULT_H = 5.0                                         # 3. còn lại: 5 m (như openmaptiles)
+DEFAULT_METHOD = "default-5m"                           #    số quy ước, không có nguồn → height_source để trống (bản TS của các tên này ở schema/index.ts)
 MIN_FOOTPRINT = 2.0                                     # M3: footprint < 2 m² là rác số hoá → loại
 SUSPECT_A = 2.5                                         # M3: nhà mức A cao < 2,5 m → cờ "khả nghi"
 DUP_OVERLAP = 0.8                                       # M3: phần chồng ≥ 80 % diện tích nhà LỚN → trùng (B3: theo nhà nhỏ thì xoá nhầm khối đế Saigon Centre), giữ nhà có chiều cao/nguồn tốt hơn

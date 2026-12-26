@@ -4,7 +4,7 @@
 // Answer: share of the ground in shadow (or the m² added / removed when comparing). Default 21/12 15:00 (B6 question 6).
 import { T } from "../i18n.ts";
 import { answer, footer, frameAndHeader, page, type Ctx } from "../chrome.ts";
-import { framed, heightConfidence, legend } from "../parts.ts";
+import { fillNote, framed, heightConfidence, legend } from "../parts.ts";
 import { int, n, pathD, pct, tag } from "../svg.ts";
 import { SUN_DATES, type SunDate } from "../m7/sun.ts";
 import { prismsOf, roofShadows, shadowDiff, shadowPolys, sunAt, type Prism } from "../proposal.ts";
@@ -77,7 +77,7 @@ export function shadow(c: Ctx): string {
   o.push(frameAndHeader(c, t["shadow.kicker"], t[cmp ? "shadow.title_cmp" : "shadow.title"].replace("{d}", dd).replace("{t}", tt)));
   o.push(answer(c, ans));
   o.push(legend(c, t["shadow.legend"].replace("{t}", tt).replace("{a}", dec(Math.max(0, sun.alt), 0, lang)).replace("{z}", dec(sun.az, 0, lang)), items,
-    [sh.note.replace("{b}", int(c.site.frame.buffer_m ?? 0, lang)), ...(cmp ? [sh.note_cmp] : [])]));
+    [sh.note.replace("{b}", int(c.site.frame.buffer_m ?? 0, lang)), ...(cmp ? [sh.note_cmp] : []), ...fillNote(c, inb)]));
   o.push(footer(c, heightConfidence(c, t.confidence, t.with_height)));
   o.push("</svg>");
   return o.join("\n") + "\n";
