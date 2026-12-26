@@ -53,20 +53,21 @@ export function quietStyle(style: any) {
 
 /** The two archipelagos of Viet Nam: name, point of the label on small scales, box of their islands. */
 export const ISLANDS = [
-  { id: "hoang-sa", vi: "Quần đảo Hoàng Sa\n(Việt Nam)", en: "Hoang Sa Archipelago\n(Viet Nam)", at: [112, 16.5], box: [111, 15.6, 113.2, 17.3] },
-  { id: "truong-sa", vi: "Quần đảo Trường Sa\n(Việt Nam)", en: "Truong Sa Archipelago\n(Viet Nam)", at: [114.3, 9], box: [111.6, 7.2, 116.6, 11.8] },
+  { id: "hoang-sa", vi: "Quần đảo Hoàng Sa\n(Việt Nam)", en: "Hoang Sa Archipelago\n(Viet Nam)", at: [112, 16.5], up: -0.4, box: [111, 15.6, 113.2, 17.3] },
+  { id: "truong-sa", vi: "Quần đảo Trường Sa\n(Việt Nam)", en: "Truong Sa Archipelago\n(Viet Nam)", at: [114.3, 9], up: 0.1, box: [111.6, 7.2, 116.6, 11.8] },
 ];
 const NEAR = 8; // from this zoom the label sits on each island instead of the middle of the archipelago
 /** Label layers for ISLANDS. Far: one label per archipelago, never hidden by another label. Near: the same words on every island
  *  the tiles know (their own names stay hidden), so a view of a single island still says whose it is. */
 export function islandLayers(lang: "vi" | "en", hasTiles = true): any[] {
-  const text = { "text-font": ["Noto Sans Bold"], "text-size": ["interpolate", ["linear"], ["zoom"], 2, 9, 6, 13], "text-max-width": 20 };
+  const text = { "text-font": ["Noto Sans Bold"], "text-size": ["interpolate", ["linear"], ["zoom"], 2, 9, 6, 13], "text-max-width": 20, "text-line-height": 1 };
   return ISLANDS.flatMap((a) => {
     const [x0, y0, x1, y1] = a.box, area = { type: "Polygon", coordinates: [[[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]]] };
     const far = { id: `vn-${a.id}`, type: "symbol", ...(hasTiles ? { maxzoom: NEAR } : {}), source: { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "Point", coordinates: a.at } } },
-      // below zoom 4 the words run east of the point, clear of the label of Viet Nam itself
-      layout: { ...text, "text-field": a[lang], "text-allow-overlap": true, "text-anchor": ["step", ["zoom"], "left", 4, "center"], "text-justify": "center",
-        "text-offset": ["step", ["zoom"], ["literal", [0.9, 0]], 3, ["literal", [0, 0]]], "text-padding": 0 } };
+      // below zoom 5 the words run east of the point, clear of the label of Viet Nam itself; below 3 they also make room for
+      // the Philippines and Brunei (`up`, in ems)
+      layout: { ...text, "text-field": a[lang], "text-allow-overlap": true, "text-anchor": ["step", ["zoom"], "left", 5, "center"], "text-justify": "center",
+        "text-offset": ["step", ["zoom"], ["literal", [0.9, a.up]], 3, ["literal", [0, 0]]], "text-padding": 0 } };
     const near = { id: `vn-${a.id}-near`, type: "symbol", source: "openmaptiles", "source-layer": "place", minzoom: NEAR, filter: ["within", area],
       layout: { ...text, "text-field": a[lang], "text-padding": 90 } }; // one label per island, not one per quarter
     return hasTiles ? [far, near] : [far];
